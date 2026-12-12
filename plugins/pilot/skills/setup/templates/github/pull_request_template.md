@@ -20,6 +20,10 @@ Closes #
 - Unit / typecheck / lint: …
 - E2E (SHA …): …
 
+## Skills used
+<!-- Profile and skills the workstream loaded (as listed in its launch message). -->
+Profile: … · Skills: …
+
 ## Design deviations
 | Screen | Deviation | Why | Owner's OK | design-sync issue |
 |---|---|---|---|---|

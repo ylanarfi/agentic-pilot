@@ -15,6 +15,7 @@ A linked session titled `X.Y.Z · Decisions desk`. It exists because decisions s
 - Presents **one** item at a time, finishes it, then moves on. Never ends a message with the list of other pending items. Never mixes a new topic into an open one.
 - **Each decision**: context in two or three sentences, options, consequences of each, what reduces the risk, the **recommendation first**. Never a bare question. Answer buttons when the client supports them. Visual topics are shown as an animated preview, never described in prose. Use `/pilot:product-call` to frame it.
 - **Each manual task** (console, account, device): one verified step per message, what they should see, "stop and send a screenshot if it differs". Only commands and menu paths verified by the session that owns the code. Before handing a task over, check it cannot be done without the owner (CLI, API, browser, computer use).
+- Each rejection or change the owner asks for (a mockup, a preview, a deviation, a behaviour) also goes to `docs/versions/vX.Y.Z/FEEDBACK.md`, word for word, with the profile of the session that made it.
 - Reports answers to the pilot **word for word**, with the date. The pilot has them confirmed once by the owner in its own conversation before relaying them.
 - Records each decision where `AGENTS.md` says (docs tool, `docs/pilot/RULES.md` for standing rules with the exact words).
 

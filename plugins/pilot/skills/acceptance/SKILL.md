@@ -6,7 +6,7 @@ argument-hint: "X.Y.Z"
 
 # Acceptance and release
 
-A linked session `X.Y.Z · Acceptance`, launched by the pilot when every code workstream is merged. It proves the candidate works, then prepares the build and the release. Exact commands are in `docs/pilot/PROJECT.md`. Read the "Acceptance" lessons in `../../reference/lessons.md` first.
+A linked session `X.Y.Z · Acceptance`, with the `qa` profile (load it and list its skills in your first message, as in `../workstream/SKILL.md`), launched by the pilot when every code workstream is merged. It proves the candidate works, then prepares the build and the release. Exact commands are in `docs/pilot/PROJECT.md`. Read the "Acceptance" lessons in `../../reference/lessons.md` first.
 
 ## 1. Freeze the candidate
 
@@ -23,7 +23,7 @@ A linked session `X.Y.Z · Acceptance`, launched by the pilot when every code wo
 - **Production-like pass** (mandatory before any beta build): signed build, real services (analytics, payments in sandbox, server), **no overrides**, a recorded end-to-end journey (fresh install, sandbox purchase, the headline feature from a cold start), and the gesture list per feature (keyboard, photo, mic, large text, screen reader). Check every feature flag of the version exists in the flag service with the planned state.
 - **Manual cases** for the owner (sandbox payment, real device, notifications, wearables): a short list, each with what they should see; ideally a checklist page they can tick from their phone.
 - **Real beginners**: when the version changes the experience, two or three people from the target audience try the build; note where they hesitate.
-- **Failure**: one `bug` issue per case (milestone of the version) with its severity; fixed by a workstream (PR, Codex, merge); a fix is merged only after the case is replayed on the PR's SHA in a real build; new candidate SHA; redo what was touched.
+- **Failure**: one `bug` issue per case (milestone of the version) with its severity, and one line in the version's `FEEDBACK.md` in the main checkout (absolute path from the pilot) with the profile of the workstream that built it; fixed by a workstream (PR, Codex, merge); a fix is merged only after the case is replayed on the PR's SHA in a real build; new candidate SHA; redo what was touched.
 
 ## 3. Pre-build check (to the owner, by the pilot)
 
@@ -40,4 +40,4 @@ Same check as before the build, plus build numbers, release notes in every langu
 
 ## 6. After release
 
-The project's release ritual (`PROJECT.md`): merge to `main`, release receipt, tag on the built commit and GitHub Release (after the owner's OK on the SHA), README, version page in the docs tool, milestone closed. Then collect store reviews, support messages and analytics: the **top three frictions** go to the next version's milestone (`/pilot:product-call` to rank them).
+The project's release ritual (`PROJECT.md`): merge to `main`, release receipt, tag on the built commit and GitHub Release (after the owner's OK on the SHA), README, version page in the docs tool, milestone closed. Then collect store reviews, support messages and analytics: the **top three frictions** go to the next version's milestone (`/pilot:product-call` to rank them). Then the pilot runs **feedback → skills** (`/pilot:learn X.Y.Z`).

@@ -40,7 +40,7 @@ From the audit, a **one-page charter** the owner validates once: the feeling, th
 
 ## 6. Skills worth loading
 
-Design and motion skills (Apple-style interaction design, design review / AI-slop detection, accessibility review), Mobbin for references, and the platform's own HIG. Translate any external style into the app's design system, never the reverse.
+Design and motion skills (Apple-style interaction design, design review / AI-slop detection, accessibility review), Mobbin for references, and the platform's own HIG: the `ux-ui-designer` profile (`agents/ux-ui-designer.md`) lists them and the session proves it loaded them in its first message. Translate any external style into the app's design system, never the reverse.
 
 ## 7. Close the loop after release
 

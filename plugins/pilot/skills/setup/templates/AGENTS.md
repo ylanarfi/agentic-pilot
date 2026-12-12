@@ -4,8 +4,9 @@ Codex **reviews** pull requests. It does not build features, merge or publish.
 
 ## Before each review
 1. Read `CLAUDE.md` (product rules, technical rules, security, definition of done) and `docs/pilot/PROJECT.md` (product compass). They apply to the review.
-2. Read the linked issue, the workstream file in `docs/versions/vX.Y.Z/workstreams/` and the version's `PILOT.md` when available.
-3. For any changed screen, compare with the mockups in `design/` and with the captures attached to the PR.
+2. Read the learned rules of the workstream's profile (`docs/pilot/agents/<profile>.md`, profile named in the PR's "Skills used"); breaking one is at least a P2.
+3. Read the linked issue, the workstream file in `docs/versions/vX.Y.Z/workstreams/` and the version's `PILOT.md` when available.
+4. For any changed screen, compare with the mockups in `design/` and with the captures attached to the PR.
 
 ## Header
 Start every review with `vX.Y.Z · workstream L · PR #n · SHA <reviewed sha>`. The pilot uses it to route findings.

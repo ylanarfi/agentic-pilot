@@ -7,7 +7,8 @@ Thanks for helping. Contributions in English or French are welcome; the skills a
 1. **A lesson from a real incident.** Something broke while you used the method: add it to [`plugins/pilot/reference/lessons.md`](plugins/pilot/reference/lessons.md) under the right heading, in two or three sentences: what happened, why, and the rule that prevents it. A lesson without an incident behind it is an opinion; open an issue instead.
 2. **A gap in the adapter.** If you had to edit a skill for your project, the project-specific part probably belongs in `docs/pilot/PROJECT.md`. Propose the field in [`setup/templates/PROJECT.md`](plugins/pilot/skills/setup/templates/PROJECT.md) and make the skill read it.
 3. **Another stack.** Notes for a stack the method has not been used on yet (Flutter, native Android, a framework for websites): commands, E2E tool, build and release steps.
-4. **Bug fixes** in the scripts (`codex-review.sh`, `merge-pr.sh`, `dashboard.mjs`).
+4. **A profile or a learned rule.** A role the base profiles miss, or a rule your project learned with `/pilot:learn` that would help anyone in that role: add it to [`plugins/pilot/reference/agents/`](plugins/pilot/reference/agents/README.md), with the example that caused it and no project names.
+5. **Bug fixes** in the scripts (`codex-review.sh`, `merge-pr.sh`, `dashboard.mjs`).
 
 ## Rules for changes
 

@@ -4,7 +4,9 @@
 
 A development method for AI coding agents that ships a version of a mobile app or a website the way a small product team would: one **pilot** session plans and merges, **workstream** sessions build in parallel as specialised agents in their own git worktrees, **mockups are validated on animated previews** before any code, **Codex reviews every pull request** until it is favorable, and an **acceptance** pass proves the build before it reaches users.
 
-You stay the product owner. You make product calls and approve irreversible steps; the agents do everything else.
+You stay the product owner. You make product calls, click what only you can authorize on your screen, and approve irreversible steps; the agents decide everything technical among themselves and keep you informed without being asked.
+
+Each workstream starts as a **specialist** (UX/UI designer, video and 3D, CI and infrastructure, app developer, QA) with its own skills, and gets better with every version: each refusal from you or from the reviewer becomes a rule in that role's profile.
 
 It is packaged as a Claude Code plugin, where every part works today. The skills are plain `SKILL.md` files in the open [Agent Skills](https://agentskills.io) format, so other agents that read that format can use them too (see [Other agents](#other-agents)).
 
@@ -40,6 +42,25 @@ Pilot merges (reviewed SHA, green CI) ─▶ Acceptance (E2E + QA + production-l
 
 Read the full method in [`reference/method.md`](plugins/pilot/reference/method.md).
 
+### Governance
+
+- **Everything technical is decided between agents**: a workstream proposes, the pilot decides, Codex reviews, and the pilot arbitrates a disagreement with evidence. None of it reaches you.
+- **You are asked only for** product decisions and the authorization clicks only you can make on your screen (signing in, a permission prompt, connecting an account, a payment, a test on your device), plus your explicit OK for irreversible steps.
+- **The pilot informs you without being asked**: one short update at each change that matters (workstreams launched, PR opened or merged, something blocked, a version milestone).
+
+## Agents that learn
+
+```
+Pilot picks a profile ─▶ workstream loads its skills ─▶ first message lists them
+        ▲                                                        │
+        │                                                        ▼
+  PR updates the profiles ◀─ /pilot:learn ◀─ FEEDBACK.md ◀─ every refusal (you, Codex, acceptance)
+```
+
+1. **Profiles by role.** [`reference/agents/`](plugins/pilot/reference/agents/README.md) holds five base profiles: UX/UI designer, video and 3D, CI and infrastructure, app developer, QA. Each says which skills to load at start (for the UX/UI designer: an Apple-style design skill, a design-quality skill such as Impeccable, accessibility review, a reference library such as Mobbin), what the role produces and what it never does. `/pilot:setup` copies them to `docs/pilot/agents/` in your repository and names the skills you actually have installed. The pilot picks a profile for each workstream instead of launching a generic agent.
+2. **Proof at launch.** A workstream's first message lists the skills it loaded, the ones missing with their fallback, and how many learned rules it read. The pilot checks it against the profile before any code; the PR repeats it under "Skills used".
+3. **Feedback → skills.** Every refusal (a mockup you reject, a Codex P0–P2 that gets fixed, a bug found in acceptance) is logged in the version's `FEEDBACK.md`. At the end of the version, `/pilot:learn` turns each reusable one into a rule in the role's profile, **with the example that caused it**, and opens one PR that updates the profiles. Codex then checks the next PRs against those rules.
+
 ## Skills
 
 | Skill | Use it to |
@@ -58,6 +79,7 @@ Read the full method in [`reference/method.md`](plugins/pilot/reference/method.m
 | `/pilot:mockups X.Y.Z` | mockups, animated previews, design PRs |
 | `/pilot:ux-audit` | audit the key journeys against best-in-class references |
 | `/pilot:acceptance X.Y.Z` | acceptance, build, beta, submission, release |
+| `/pilot:learn X.Y.Z` | turn the version's refusals into rules in the agent profiles (end of version) |
 | `/pilot:dashboard X.Y.Z` | generate the animated version dashboard from GitHub, or publish it on GitHub Pages |
 | `/pilot:catch-up` | get back up to speed in a repository |
 
@@ -99,7 +121,7 @@ Reports and pull requests that make it work well on another agent are very welco
 
 ## Adapting it
 
-Everything project-specific goes in `docs/pilot/PROJECT.md`: branches, merge mode, commands, devices, services, release ritual. Your standing rules go in `docs/pilot/RULES.md`, with their date and your exact words. The skills themselves stay generic; if you find yourself editing one for your project, the adapter is probably missing a field (open an issue).
+Everything project-specific goes in `docs/pilot/PROJECT.md`: branches, merge mode, commands, devices, services, release ritual. Your standing rules go in `docs/pilot/RULES.md`, with their date and your exact words. Your agents' profiles, and the rules they learned, go in `docs/pilot/agents/`; add your own profile (copywriter, data…) with the same sections. The skills themselves stay generic; if you find yourself editing one for your project, the adapter is probably missing a field (open an issue).
 
 ## Safety
 

@@ -4,7 +4,9 @@
 
 Une méthode de développement pour agents de code IA, qui livre une version d'une app mobile ou d'un site comme le ferait une petite équipe produit : une session **pilote** planifie et fusionne, des sessions **chantiers** construisent en parallèle, chacune comme un agent spécialisé dans son propre worktree git, les **maquettes sont validées sur un aperçu animé** avant toute ligne de code, **Codex relit chaque pull request** jusqu'à un avis favorable, et une **recette** prouve le build avant qu'il n'arrive chez les utilisateurs.
 
-Vous restez le responsable produit. Vous tranchez les questions produit et approuvez les étapes irréversibles ; les agents font tout le reste.
+Vous restez le responsable produit. Vous tranchez les questions produit, faites les clics d'autorisation que vous seul pouvez faire à l'écran et approuvez les étapes irréversibles ; les agents décident de tout le technique entre eux et vous tiennent au courant sans que vous ayez à demander.
+
+Chaque chantier démarre en **spécialiste** (designer UX/UI, vidéo et 3D, CI et infrastructure, développeur d'app, QA) avec ses propres skills, et progresse à chaque version : chaque refus, de vous ou du relecteur, devient une règle dans le profil de ce rôle.
 
 Elle est livrée sous forme de plugin Claude Code, où tout fonctionne aujourd'hui. Les skills sont de simples fichiers `SKILL.md` au format ouvert [Agent Skills](https://agentskills.io), donc d'autres agents qui lisent ce format peuvent aussi s'en servir (voir [Autres agents](#autres-agents)).
 
@@ -40,6 +42,25 @@ Le pilote fusionne (SHA relu, CI verte) ─▶ Recette (E2E + QA + passe en cond
 
 La méthode complète est dans [`reference/method.md`](plugins/pilot/reference/method.md). Les skills et la documentation de référence sont en anglais.
 
+### Gouvernance
+
+- **Tout ce qui est technique se décide entre agents** : le chantier propose, le pilote tranche, Codex relit, et le pilote arbitre un désaccord preuves à l'appui. Rien de tout ça ne remonte jusqu'à vous.
+- **On ne vous sollicite que pour** les décisions produit et les clics d'autorisation que vous seul pouvez faire à l'écran (connexion, demande de permission, branchement d'un compte, paiement, test sur votre appareil), plus votre accord explicite pour les étapes irréversibles.
+- **Le pilote vous informe sans que vous demandiez** : un message court à chaque changement qui compte (chantiers lancés, PR ouverte ou fusionnée, blocage, étape de la version).
+
+## Des agents qui progressent
+
+```
+Le pilote choisit un profil ─▶ le chantier charge ses skills ─▶ son premier message les liste
+        ▲                                                                   │
+        │                                                                   ▼
+  une PR met à jour les profils ◀─ /pilot:learn ◀─ FEEDBACK.md ◀─ chaque refus (vous, Codex, recette)
+```
+
+1. **Profils par rôle.** [`reference/agents/`](plugins/pilot/reference/agents/README.md) contient cinq profils de base : designer UX/UI, vidéo et 3D, CI et infrastructure, développeur d'app, QA. Chacun dit quels skills charger au démarrage (pour le designer UX/UI : un skill de design façon Apple, un skill de qualité design comme Impeccable, la revue d'accessibilité, une bibliothèque de références comme Mobbin), ce que le rôle produit et ce qu'il ne fait jamais. `/pilot:setup` les copie dans `docs/pilot/agents/` de votre dépôt et y met le nom des skills réellement installés. Le pilote choisit un profil pour chaque chantier au lieu de lancer un agent générique.
+2. **Preuve au lancement.** Le premier message d'un chantier liste les skills qu'il a chargés, ceux qui manquent avec la solution de repli, et le nombre de règles apprises qu'il a lues. Le pilote le compare au profil avant toute ligne de code ; la PR le reprend sous « Skills used ».
+3. **Retours → skills.** Chaque refus (une maquette que vous rejetez, un P0 à P2 de Codex corrigé, un bug trouvé en recette) est noté dans le `FEEDBACK.md` de la version. En fin de version, `/pilot:learn` transforme chaque refus réutilisable en règle dans le profil du rôle, **avec l'exemple qui l'a provoquée**, et ouvre une PR qui met à jour les profils. Codex vérifie ensuite les PR suivantes au regard de ces règles.
+
 ## Les skills
 
 | Skill | Pour |
@@ -58,6 +79,7 @@ La méthode complète est dans [`reference/method.md`](plugins/pilot/reference/m
 | `/pilot:mockups X.Y.Z` | maquettes, aperçus animés, PR de design |
 | `/pilot:ux-audit` | auditer les parcours clés face aux meilleures références |
 | `/pilot:acceptance X.Y.Z` | recette, build, bêta, soumission, publication |
+| `/pilot:learn X.Y.Z` | transformer les refus de la version en règles dans les profils d'agents (fin de version) |
 | `/pilot:dashboard X.Y.Z` | générer le tableau de bord animé de la version depuis GitHub, ou le publier sur GitHub Pages |
 | `/pilot:catch-up` | se remettre à jour dans un dépôt |
 
@@ -99,7 +121,7 @@ Les retours et les pull requests qui le font bien tourner sur un autre agent son
 
 ## L'adapter
 
-Tout ce qui est propre au projet va dans `docs/pilot/PROJECT.md` : branches, mode de fusion, commandes, appareils, services, rituel de publication. Vos règles permanentes vont dans `docs/pilot/RULES.md`, avec leur date et vos mots exacts. Les skills restent génériques ; si vous vous surprenez à en modifier un pour votre projet, il manque sans doute un champ à l'adaptateur (ouvrez une issue).
+Tout ce qui est propre au projet va dans `docs/pilot/PROJECT.md` : branches, mode de fusion, commandes, appareils, services, rituel de publication. Vos règles permanentes vont dans `docs/pilot/RULES.md`, avec leur date et vos mots exacts. Les profils de vos agents, et les règles qu'ils ont apprises, vont dans `docs/pilot/agents/` ; ajoutez vos propres profils (rédacteur, data…) avec les mêmes sections. Les skills restent génériques ; si vous vous surprenez à en modifier un pour votre projet, il manque sans doute un champ à l'adaptateur (ouvrez une issue).
 
 ## Sécurité
 
