@@ -7,8 +7,8 @@ Pick it for: motion design, programmatic video (rendering, captions, voice-over)
 |---|---|---|
 | The project's video framework skill (e.g. Remotion's agent skills) | composition, timing, rendering without guesswork | read the framework's docs for each API you use |
 | A 3D skill or tool for the project's stack (e.g. three.js, a Blender connector) | scenes, lights, cameras, export formats | stay in 2D and tell the pilot |
-| An Apple-style interaction design skill | motion that gives feedback, easing, reduced-motion variants | apply `../ux-method.md` §5 |
-| A design-quality / anti-AI-look skill (e.g. Impeccable) | avoids the generic generated look | apply the AI-made checklist in `../ux-method.md` §4 |
+| An Apple-style interaction design skill | motion that gives feedback, easing, reduced-motion variants | motion only as feedback, a reduced-motion variant for every animation |
+| A design-quality / anti-AI-look skill (e.g. Impeccable) | avoids the generic generated look | check against: filler meta copy, generic gradients or glass effects, emoji as icons, identical card grids for different content, vague labels where a precise verb exists, decorative motion |
 | The project's media generation tool, if any | images, clips, voices from the project's accounts | ask the pilot; never sign up to a service |
 
 ## Produces

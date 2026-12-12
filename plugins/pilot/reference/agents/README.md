@@ -41,7 +41,7 @@ Pick it for: …
 <!-- Added by /pilot:learn, newest first. -->
 ```
 
-In a base profile, "Load at start" names **kinds** of skills with examples; in the project's copy, `/pilot:setup` replaces each with the installed skill's exact name (or marks it missing).
+A profile is copied into projects, so it stays self-contained: no relative links to the plugin's files, and each fallback says what to do in full. In a base profile, "Load at start" names **kinds** of skills with examples; in the project's copy, `/pilot:setup` replaces each with the installed skill's exact name (or marks it missing).
 
 ## Learned rule format
 
