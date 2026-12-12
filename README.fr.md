@@ -1,0 +1,116 @@
+# agentic-pilot
+
+[English](README.md) · **Français**
+
+Une méthode de développement pour agents de code IA, qui livre une version d'une app mobile ou d'un site comme le ferait une petite équipe produit : une session **pilote** planifie et fusionne, des sessions **chantiers** construisent en parallèle, chacune comme un agent spécialisé dans son propre worktree git, les **maquettes sont validées sur un aperçu animé** avant toute ligne de code, **Codex relit chaque pull request** jusqu'à un avis favorable, et une **recette** prouve le build avant qu'il n'arrive chez les utilisateurs.
+
+Vous restez le responsable produit. Vous tranchez les questions produit et approuvez les étapes irréversibles ; les agents font tout le reste.
+
+Elle est livrée sous forme de plugin Claude Code, où tout fonctionne aujourd'hui. Les skills sont de simples fichiers `SKILL.md` au format ouvert [Agent Skills](https://agentskills.io), donc d'autres agents qui lisent ce format peuvent aussi s'en servir (voir [Autres agents](#autres-agents)).
+
+> Fonctionne avec n'importe quelle stack (React Native / Expo, iOS et Android natifs, Flutter, apps web, sites statiques). Ce qui est propre à votre projet tient dans un seul fichier de votre dépôt, `docs/pilot/PROJECT.md`.
+
+## Pourquoi
+
+Demander à une seule session d'IA de « faire la version 1.4 » ne tient pas longtemps : le contexte sature, les décisions se perdent dans les descriptions de PR, les relectures sautent et « ça devrait marcher » remplace la preuve. Cette méthode est ce qui reste après avoir livré plusieurs apps mobiles en production avec Claude Code, en payant chaque erreur une fois. Chaque règle de [`lessons.md`](plugins/pilot/reference/lessons.md) vient d'un incident réel.
+
+## Comment ça marche
+
+```
+Issues ─▶ Relecture des issues ─▶ Chantiers (≤ 3 en parallèle, un worktree chacun)
+            │                        │
+            │                        ├─ porte design : rien de visible sans maquette validée
+            │                        ├─ cadrage ─▶ code ─▶ vérification ─▶ PR
+            │                        └─ review Codex ⇄ corrections, jusqu'à l'avis favorable sur le dernier SHA
+            │
+            └─ Bureau des décisions : une question produit à la fois, avec une recommandation
+                                │
+Le pilote fusionne (SHA relu, CI verte) ─▶ Recette (E2E + QA + passe en conditions réelles)
+   ─▶ build ─▶ bêta ─▶ votre accord ─▶ soumission / mise en ligne ─▶ les frictions nourrissent la version suivante
+```
+
+| Rôle | Qui | Fait |
+|---|---|---|
+| Responsable produit | vous | décisions produit, validation des maquettes, tests sur appareil, accords |
+| Pilote | une session Claude Code par version | relit les issues, découpe le travail, lance les chantiers, fusionne |
+| Chantiers | une session liée par catégorie de tickets | cadrent, codent, testent, ouvrent la PR, font tourner et corrigent la review Codex |
+| Bureau des décisions | session liée | vous présente une décision à la fois |
+| Maquettes et UX | session liée | audits de parcours, maquettes, aperçus animés |
+| Codex | CLI, lecture seule | relit chaque PR selon `AGENTS.md`, points P0 à P3 |
+
+La méthode complète est dans [`reference/method.md`](plugins/pilot/reference/method.md). Les skills et la documentation de référence sont en anglais.
+
+## Les skills
+
+| Skill | Pour |
+|---|---|
+| `/pilot:setup` | installer la méthode dans un dépôt (PROJECT.md, RULES.md, AGENTS.md, modèle de PR, labels, scripts) |
+| `/pilot:start X.Y.Z` | ouvrir ou reprendre le pilote d'une version |
+| `/pilot:review-issues X.Y.Z` | lire toutes les issues d'un jalon et produire l'analyse de périmètre |
+| `/pilot:workstream X.Y.Z L` | travailler comme chantier L, ticket par ticket |
+| `/pilot:scope #n` | cadrer une issue et passer la porte design |
+| `/pilot:build #n` | coder une issue, à l'identique des maquettes |
+| `/pilot:verify #n` | prouver que ça marche avant la PR |
+| `/pilot:deliver #n` | ouvrir la PR avec ses preuves |
+| `/pilot:fix-review <PR>` | boucle de review Codex jusqu'à l'avis favorable |
+| `/pilot:decisions X.Y.Z` | tenir votre bureau des décisions |
+| `/pilot:product-call` | cadrer une décision produit, ou classer la version suivante |
+| `/pilot:mockups X.Y.Z` | maquettes, aperçus animés, PR de design |
+| `/pilot:ux-audit` | auditer les parcours clés face aux meilleures références |
+| `/pilot:acceptance X.Y.Z` | recette, build, bêta, soumission, publication |
+| `/pilot:dashboard X.Y.Z` | générer le tableau de bord animé de la version depuis GitHub |
+| `/pilot:catch-up` | se remettre à jour dans un dépôt |
+
+## Prérequis
+
+- [Claude Code](https://code.claude.com). L'app de bureau Claude est conseillée : les chantiers y apparaissent comme sessions liées dans la barre latérale, vous suivez chacun d'eux.
+- [GitHub CLI](https://cli.github.com), connecté (`gh auth status`). Issues, jalons et PR vivent sur GitHub.
+- [Codex CLI](https://github.com/openai/codex), le relecteur.
+- Node.js 18 ou plus, pour le tableau de bord.
+- L'outil E2E de votre projet (Maestro, Detox, Playwright…) et des simulateurs ou navigateurs.
+
+## Installation
+
+Dans Claude Code :
+
+```
+/plugin marketplace add ylanarfi/agentic-pilot
+/plugin install pilot@agentic-pilot
+```
+
+Puis, dans votre projet :
+
+```
+/pilot:setup
+/pilot:start 1.0.0
+```
+
+`setup` lit votre dépôt, remplit ce qu'il peut en déduire et ne vous demande que le reste (votre boussole produit, les plateformes, les langues, où vivent vos maquettes). Il ouvre une PR avec les fichiers qu'il crée.
+
+## Autres agents
+
+La méthode a été construite et éprouvée avec Claude Code pour développer et Codex CLI pour relire. Les agents qui lisent le format [Agent Skills](https://agentskills.io), comme Codex CLI, OpenCode, Hermes ou OpenClaw, peuvent aussi charger les skills, mais ce n'est pas encore testé :
+
+- Copiez les dossiers de `plugins/pilot/skills/` dans le dossier de skills de votre agent et appelez-les par leur nom (`start`, `workstream`…) au lieu de `/pilot:start`.
+- Quand un skill lance une session liée pour un chantier, ouvrez vous-même une autre session de votre agent dans le worktree git de ce chantier et donnez-lui le brief écrit par le pilote.
+- Quand un skill parle de `CLAUDE.md`, utilisez le fichier d'instructions de votre agent (souvent `AGENTS.md`).
+
+Les retours et les pull requests qui le font bien tourner sur un autre agent sont les bienvenus.
+
+## L'adapter
+
+Tout ce qui est propre au projet va dans `docs/pilot/PROJECT.md` : branches, mode de fusion, commandes, appareils, services, rituel de publication. Vos règles permanentes vont dans `docs/pilot/RULES.md`, avec leur date et vos mots exacts. Les skills restent génériques ; si vous vous surprenez à en modifier un pour votre projet, il manque sans doute un champ à l'adaptateur (ouvrez une issue).
+
+## Sécurité
+
+- Rien d'irréversible sans votre accord explicite dans la conversation : données de production, soumission aux stores, publication, tags et releases, portail développeur.
+- Les fusions passent uniquement par `scripts/pilot/merge-pr.sh`, qui refuse si la tête de la PR n'est pas exactement le SHA relu par Codex ou si une vérification n'est pas verte.
+- Codex tourne en lecture seule dans un worktree détaché.
+
+## Contribuer
+
+Les leçons tirées de vos propres incidents sont la contribution la plus précieuse. Voir [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## Licence
+
+[MIT](LICENSE) © Ylan Arfi

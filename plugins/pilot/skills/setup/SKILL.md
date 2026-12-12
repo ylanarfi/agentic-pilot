@@ -1,0 +1,24 @@
+---
+name: setup
+description: Install the pilot method in a repository (mobile app or website) — creates docs/pilot/PROJECT.md with the product compass, docs/pilot/RULES.md, AGENTS.md for the Codex reviewer, the CLAUDE.md section, the PR template, GitHub labels and the review and merge scripts. Use once per project, before the first /pilot:start, or when a project is missing these files.
+argument-hint: "[path to the repository, default: current]"
+---
+
+# Set up the pilot method in a project
+
+Files to copy live next to this skill: `templates/` and `scripts/`. Read `../../reference/method.md` first.
+
+1. **Look before asking.** Read the repository: README, package manifests, CI, existing `CLAUDE.md` / `AGENTS.md`, test and build scripts, design folder, `gh repo view`. Fill everything you can deduce.
+2. **Create**, without overwriting anything that exists (merge by hand instead, and show the diff):
+   - `docs/pilot/PROJECT.md` from `templates/PROJECT.md`, filled with what you found;
+   - `docs/pilot/RULES.md` from `templates/RULES.md` (empty list);
+   - `AGENTS.md` from `templates/AGENTS.md` (append a section if one exists);
+   - the section `templates/CLAUDE-section.md` at the end of `CLAUDE.md`;
+   - `.github/pull_request_template.md` from `templates/github/`;
+   - `scripts/pilot/codex-review.sh` and `scripts/pilot/merge-pr.sh` from `scripts/` (executable).
+3. **GitHub** (`gh`): labels `design`, `design-sync`, `bug`, `docs`, and `workstream:A`…`workstream:H` when missing. Branch protection on the default branch if the owner allows it: PR required, CI required.
+4. **Ask the owner only what cannot be deduced**, in one short message: the product compass (3–6 lines), the platforms and languages, where the live mockups are. Offer a draft compass written from the README for them to correct.
+5. Check the tooling and report what is missing: `gh auth status`, `codex --version` (the reviewer), the E2E tool, simulators.
+6. Open a PR `chore: set up the pilot method` with these files. It follows the normal review loop.
+
+Report: files created, what you filled, what still needs the owner, then "Next: `/pilot:start X.Y.Z`".

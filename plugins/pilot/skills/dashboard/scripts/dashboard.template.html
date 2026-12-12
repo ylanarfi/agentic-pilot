@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Version dashboard</title>
+<style>
+  :root {
+    --bg: #f6f5f2; --card: #ffffff; --text: #1c1b19; --muted: #6b6860; --line: #e4e1da;
+    --ok: #1f8a4c; --warn: #b7791f; --bad: #c0392b; --accent: #2f5bd3; --soft: #eef1fb;
+    --radius: 14px; --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #121211; --card: #1c1c1a; --text: #f1efe9; --muted: #a29f96; --line: #2d2c29; --soft: #1f2535; --accent: #7d9cff; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.45 var(--font); }
+  main { max-width: 1100px; margin: 0 auto; padding: 32px 20px 64px; }
+  header { display: flex; gap: 24px; align-items: center; flex-wrap: wrap; margin-bottom: 28px; }
+  h1 { font-size: 28px; margin: 0; letter-spacing: -0.02em; }
+  h2 { font-size: 13px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin: 36px 0 12px; }
+  .sub { color: var(--muted); font-size: 13px; }
+  .ring { width: 84px; height: 84px; flex: none; }
+  .ring circle { fill: none; stroke-width: 9; }
+  .ring .track { stroke: var(--line); }
+  .ring .value { stroke: var(--accent); stroke-linecap: round; transform: rotate(-90deg); transform-origin: 50% 50%; transition: stroke-dashoffset 900ms cubic-bezier(.2,.8,.2,1); }
+  .ring text { font: 600 18px var(--font); fill: var(--text); text-anchor: middle; dominant-baseline: central; }
+  .stats { display: flex; gap: 10px; flex-wrap: wrap; }
+  .stat { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; min-width: 96px; }
+  .stat b { display: block; font-size: 20px; }
+  .stat span { color: var(--muted); font-size: 12px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 12px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; opacity: 0; transform: translateY(6px); animation: in 420ms cubic-bezier(.2,.8,.2,1) forwards; }
+  .card .letter { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 8px; background: var(--soft); color: var(--accent); font-weight: 700; margin-right: 8px; }
+  .card h3 { margin: 0 0 8px; font-size: 15px; display: flex; align-items: center; }
+  .card p { margin: 4px 0 0; color: var(--muted); font-size: 13px; }
+  .pill { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 12px; font-weight: 600; background: var(--soft); color: var(--accent); }
+  .pill.ok { background: color-mix(in srgb, var(--ok) 15%, transparent); color: var(--ok); }
+  .pill.warn { background: color-mix(in srgb, var(--warn) 18%, transparent); color: var(--warn); }
+  .pill.bad { background: color-mix(in srgb, var(--bad) 15%, transparent); color: var(--bad); }
+  .owner { background: var(--card); border: 1px solid var(--line); border-left: 4px solid var(--warn); border-radius: var(--radius); padding: 14px 18px; white-space: pre-wrap; }
+  table { width: 100%; border-collapse: collapse; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+  th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); font-size: 14px; vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; font-size: 12px; }
+  tr:last-child td { border-bottom: 0; }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  ul.log { list-style: none; padding: 0; margin: 0; }
+  ul.log li { padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
+  .empty { color: var(--muted); font-style: italic; }
+  @keyframes in { to { opacity: 1; transform: none; } }
+  @media (prefers-reduced-motion: reduce) {
+    .card { animation: none; opacity: 1; transform: none; }
+    .ring .value { transition: none; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <svg class="ring" viewBox="0 0 84 84" role="img" aria-label="Issues closed">
+      <circle class="track" cx="42" cy="42" r="36"></circle>
+      <circle class="value" id="ring" cx="42" cy="42" r="36"></circle>
+      <text x="42" y="42" id="ringText"></text>
+    </svg>
+    <div>
+      <h1 id="title"></h1>
+      <div class="sub" id="subtitle"></div>
+    </div>
+    <div class="stats" id="stats"></div>
+  </header>
+
+  <h2>Waiting for you</h2>
+  <div id="owner"></div>
+
+  <h2>Workstreams</h2>
+  <div class="grid" id="workstreams"></div>
+
+  <h2>Pull requests</h2>
+  <div id="prs"></div>
+
+  <h2>Open issues</h2>
+  <div id="issues"></div>
+
+  <h2>Recent log</h2>
+  <ul class="log" id="log"></ul>
+</main>
+<script>
+const DATA = /*__DATA__*/null;
+const $ = (id) => document.getElementById(id);
+const el = (tag, props = {}, ...children) => {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(props)) k === "class" ? (n.className = v) : (n[k] = v);
+  for (const c of children) if (c != null) n.append(c);
+  return n;
+};
+const link = (href, text) => el("a", { href, textContent: text, target: "_blank", rel: "noopener" });
+
+function section(md, heading) {
+  const re = new RegExp("^##\\s+(?:" + heading + ")[^\\n]*\\n([\\s\\S]*?)(?=^##\\s|$(?![\\s\\S]))", "mi");
+  const m = md.match(re);
+  return m ? m[m.length - 1].trim() : "";
+}
+function table(md) {
+  const rows = md.split("\n").filter((l) => l.trim().startsWith("|"));
+  if (rows.length < 2) return [];
+  const cells = (l) => l.trim().replace(/^\||\|$/g, "").split("|").map((c) => c.trim());
+  const head = cells(rows[0]).map((h) => h.toLowerCase());
+  return rows.slice(2).map(cells).filter((r) => r.some(Boolean)).map((r) => Object.fromEntries(head.map((h, i) => [h, r[i] || ""])));
+}
+const pick = (row, ...keys) => { for (const k of keys) for (const h of Object.keys(row)) if (h.startsWith(k)) return row[h]; return ""; };
+function tone(state) {
+  const s = state.toLowerCase();
+  if (/merged|done|fusionn|terminé/.test(s)) return "ok";
+  if (/blocked|bloqu|waiting|attend/.test(s)) return "warn";
+  if (/fail|red|rouge/.test(s)) return "bad";
+  return "";
+}
+
+const d = DATA;
+const closed = d.issues.filter((i) => i.state === "CLOSED").length;
+const total = d.issues.length || 1;
+const pct = Math.round((closed / total) * 100);
+$("title").textContent = `v${d.version}` + ((d.pilot.match(/^#\s+.*?·\s*(.+)$/m) || [])[1] ? " · " + d.pilot.match(/^#\s+.*?·\s*(.+)$/m)[1] : "");
+$("subtitle").append(link(d.repo.url, d.repo.nameWithOwner), ` · updated ${new Date(d.generatedAt).toLocaleString()}`);
+const C = 2 * Math.PI * 36;
+$("ring").style.strokeDasharray = C;
+$("ring").style.strokeDashoffset = C;
+requestAnimationFrame(() => requestAnimationFrame(() => { $("ring").style.strokeDashoffset = C * (1 - pct / 100); }));
+$("ringText").textContent = pct + "%";
+
+const openPRs = d.prs.filter((p) => p.state === "OPEN");
+const merged = d.prs.filter((p) => p.state === "MERGED").length;
+const ready = openPRs.filter((p) => p.codex && p.codex.onHead && p.codex.verdict === "favorable" && p.checks.failed === 0 && p.checks.pending === 0).length;
+for (const [v, l] of [[`${closed}/${d.issues.length}`, "issues closed"], [openPRs.length, "open PRs"], [ready, "ready to merge"], [merged, "merged PRs"]])
+  $("stats").append(el("div", { class: "stat" }, el("b", { textContent: v }), el("span", { textContent: l })));
+
+const waiting = section(d.decisions, "(Current|En cours)") || section(d.pilot, "(Waiting for the owner|En attente)");
+$("owner").append(waiting ? el("div", { class: "owner", textContent: waiting }) : el("p", { class: "empty", textContent: "Nothing waits for you." }));
+
+const ws = table(section(d.pilot, "(Workstreams|Chantiers)"));
+if (!ws.length) $("workstreams").append(el("p", { class: "empty", textContent: "No workstream table in PILOT.md yet." }));
+ws.forEach((r, i) => {
+  const state = pick(r, "state", "état");
+  const card = el("div", { class: "card" },
+    el("h3", {}, el("span", { class: "letter", textContent: pick(r, "l") || "·" }), pick(r, "title", "titre")),
+    el("span", { class: "pill " + tone(state), textContent: state || "—" }),
+    el("p", { textContent: [pick(r, "pr"), pick(r, "codex")].filter(Boolean).join(" · ") }),
+    el("p", { textContent: pick(r, "issues") }));
+  card.style.animationDelay = i * 60 + "ms";
+  $("workstreams").append(card);
+});
+
+if (!d.prs.length) $("prs").append(el("p", { class: "empty", textContent: "No pull request in this milestone yet." }));
+else {
+  const t = el("table", {}, el("tr", {}, ...["PR", "State", "Codex", "Checks", "Size"].map((h) => el("th", { textContent: h }))));
+  for (const p of d.prs) {
+    const cx = p.codex
+      ? el("span", { class: "pill " + (p.codex.verdict === "favorable" && p.codex.onHead ? "ok" : "warn"),
+          textContent: (p.codex.verdict === "favorable" ? "favorable" : `${p.codex.findings} to fix`) + (p.codex.onHead ? "" : " · stale SHA") })
+      : el("span", { class: "pill", textContent: "not reviewed" });
+    const ck = p.checks.total === 0 ? "—" : p.checks.failed ? `${p.checks.failed} failing` : p.checks.pending ? `${p.checks.pending} pending` : "green";
+    t.append(el("tr", {},
+      el("td", {}, link(p.url, `#${p.number}`), " ", p.title),
+      el("td", {}, el("span", { class: "pill " + (p.state === "MERGED" ? "ok" : ""), textContent: p.isDraft ? "draft" : p.state.toLowerCase() })),
+      el("td", {}, cx),
+      el("td", {}, el("span", { class: "pill " + (ck === "green" ? "ok" : /failing/.test(ck) ? "bad" : ""), textContent: ck })),
+      el("td", { textContent: `+${p.additions} −${p.deletions}` })));
+  }
+  $("prs").append(t);
+}
+
+const open = d.issues.filter((i) => i.state === "OPEN");
+if (!open.length) $("issues").append(el("p", { class: "empty", textContent: "Every issue of the milestone is closed." }));
+else {
+  const t = el("table", {}, el("tr", {}, el("th", { textContent: "Issue" }), el("th", { textContent: "Labels" })));
+  for (const i of open) t.append(el("tr", {}, el("td", {}, link(i.url, `#${i.number}`), " ", i.title), el("td", { textContent: i.labels.map((l) => l.name).join(", ") })));
+  $("issues").append(t);
+}
+
+const log = section(d.pilot, "(Log|Journal)").split("\n").filter((l) => l.trim().startsWith("-")).slice(-8).reverse();
+if (!log.length) $("log").append(el("li", { class: "empty", textContent: "No log entries yet." }));
+for (const l of log) $("log").append(el("li", { textContent: l.replace(/^\s*-\s*/, "") }));
+</script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+{
+  "name": "agentic-pilot",
+  "description": "A pilot + workstreams method for shipping mobile apps and websites with Claude Code and a Codex reviewer.",
+  "owner": { "name": "Ylan Arfi" },
+  "plugins": [
+    {
+      "name": "pilot",
+      "source": "./plugins/pilot",
+      "description": "One pilot session per version, parallel workstream sessions in their own worktrees, design gate, Codex review loop, evidence-based merges and release QA."
+    }
+  ]
+}

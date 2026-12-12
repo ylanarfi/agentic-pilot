@@ -1,0 +1,8 @@
+{
+  "name": "pilot",
+  "version": "0.1.0",
+  "description": "Ship a version of a mobile app or website with Claude Code: a pilot session plans and merges, workstream sessions build in parallel, Codex reviews every PR, the owner only makes product calls.",
+  "author": { "name": "Ylan Arfi" },
+  "license": "MIT",
+  "keywords": ["workflow", "project-management", "codex", "code-review", "mobile", "web", "worktrees"]
+}

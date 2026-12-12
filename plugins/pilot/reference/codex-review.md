@@ -1,0 +1,63 @@
+# The Codex review loop
+
+The owner never copy-pastes anything to Codex. The workstream that opened the PR runs the review itself with the Codex CLI, handles it and re-runs until the verdict is favorable. The pilot steps in only at the pre-merge check (and to arbitrate a contested finding).
+
+## 1. Before each pass: a PR comment
+
+Always post a comment before running Codex (`gh pr comment <PR> --body-file …`):
+- **first review**: what was delivered, acceptance criteria with evidence, tests run and results;
+- **re-review**: finding by finding (number, cause, fix with file, verification), and the new SHA.
+
+Codex reads the previous comments: they are its context and the audit trail.
+
+## 2. Run the review
+
+```bash
+bash scripts/pilot/codex-review.sh <PR> "vX.Y.Z · workstream L"
+```
+
+The script reads the PR, preloads linked issues and previous reviews (the Codex sandbox may not reach GitHub), creates a detached worktree on the head SHA, runs `codex exec` read-only (Codex follows `AGENTS.md`), posts **one** review on the PR (header `vX.Y.Z · workstream L · PR #n · SHA <sha>`, findings P0–P3 numbered P1.1, P2.1…, verdict, what was not checked) and prints it. It takes a few minutes: run it in the background and wait for the notification.
+
+`CODEX_MODEL=<id>` picks the model for a pass; without it, Codex uses its configured default. A `model_not_found` error means the model left your plan: `codex debug models` lists the current ones. `REVIEW_LANGUAGE` sets the language of the review (default English).
+
+## 3. Handle the review
+
+By severity, P0 first:
+1. reproduce (failing test, capture, command);
+2. fix, with a test that now covers the case (E2E if the symptom is visible);
+3. disagree: don't fix; explain with evidence in the comment and tell the pilot (the owner decides if it is a product question).
+
+Re-run typecheck, lint, tests and the affected E2E, push (never force), comment (step 1), re-run the script. **Codex declares a finding closed**, on re-review.
+
+**Known false positives**: "a committed function disappeared" usually comes from a stale Codex worktree. Check on the reviewed SHA (`git show <sha>:<file>`) before changing anything.
+
+More than four passes on one PR: stop and summarise to the pilot. If every pass finds a new area, the PR is too big: split it. If findings circle around state (callbacks, queues, caches), write the state machine in the PR (states × events → next state, effect, test) with its invariants, and ask Codex to check the code against that table. For unknown states, one rule: when in doubt, do nothing (unless the action cannot create a duplicate).
+
+## 4. Pre-merge check (to the pilot, in one message)
+
+Only when Codex is **favorable on the latest SHA with no open P0, P1 or P2**:
+- PR link and final SHA (40 characters);
+- link to the favorable review on that SHA;
+- CI: `gh pr checks <PR>` all green on that SHA;
+- the ticket's E2E on that SHA (or why there is none);
+- design deviations accepted by the owner, PR questions answered;
+- on-device test by the owner required by the ticket? done or pending.
+
+Nothing of this on another SHA. A commit after the favorable review means a new review.
+
+## 5. Merge (pilot only)
+
+```bash
+bash scripts/pilot/merge-pr.sh <PR> <reviewed-sha> --base <base> [--method merge|squash]
+```
+
+The script refuses if the PR is not open, does not target the expected base, its head is not the reviewed SHA, or a check is not green. Never merge any other way. After the merge, check the base CI before merging the next PR.
+
+## Severity scale (shared with acceptance)
+
+- **P0**: security or privacy flaw, data loss, crash, wrong payment or subscription, production at risk.
+- **P1**: behaviour contradicts decisions, spec or mockups; regression; important case untested.
+- **P2**: must fix before merge: hard-coded strings or styles, missing translation, accessibility, layout tied to device model, missing test ID on an E2E journey, avoidable debt.
+- **P3**: suggestion (readability, naming).
+
+Favorable = no open P0, P1 or P2 on the reviewed SHA.

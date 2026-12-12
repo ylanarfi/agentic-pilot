@@ -1,0 +1,40 @@
+---
+name: mockups
+description: Run the mockups and UX session of a version — journey audit, experience charter, mockups in the design tool for every ticket that changes what users see (all states, real data), animated previews for the owner's validation, Codex second opinion, linking mockups to tickets, design PRs. Use with "/pilot:mockups X.Y.Z" or when a ticket is blocked at the design gate.
+argument-hint: "X.Y.Z"
+---
+
+# Mockups and UX session
+
+A linked session titled `X.Y.Z · Mockups and UX`. It keeps design ahead of code. Read `../../reference/ux-method.md` and the product compass in `docs/pilot/PROJECT.md`.
+
+## Tools
+
+- **Design tool**: Claude Design canvases (Artifacts of type Design) or the project's tool (Figma…). One canvas per journey or ticket, one frame per state.
+- **Design skills**: load an Apple-style interaction design skill and a design-review / AI-slop detection skill before drawing. Translate them into the app's design system, never the reverse.
+- **Mobbin** (or comparable references): two or three references per journey, cited on the canvas.
+- **The app's code**: rebuild the current screen from real components, tokens and copy, so the mockup is buildable and shows before/after.
+
+## At the start of a version with UX work
+
+1. **Journey audit** of the five key journeys (`ux-method.md` §3).
+2. **Experience charter** draft (§4) if the project has none, validated once by the owner on a visual page.
+
+## For each ticket
+
+1. Read the ticket and comments: screens and states requested, sizes, languages.
+2. Draw every state: nominal, empty, loading, error, offline, longest language, reduced motion. Plausible real data, never lorem ipsum, never a made-up price shown as real.
+3. Respect the design system; a new component is flagged as such.
+4. Self-review against the charter and the AI-made checklist; touch targets ≥ 44 pt, contrast, consistency with neighbouring screens.
+5. **Animated preview**: publish the frames with their transitions (prototype or recorded preview).
+6. **Second opinion**: ask Codex to critique the preview against the charter (`codex exec` with a visual-capable model). Fix or argue.
+7. Send the preview to the decisions desk for the owner's validation (via the pilot).
+8. After validation: link the mockup at the top of the issue (`> **Mockup:** [canvas](link), frames "…"`), export to `design/` in a `design/<issue>-<slug>` PR (no code), tell the pilot.
+
+## If the owner prefers to draw it
+
+Write the request ready to paste into the design tool: screen, what is missing, starting mockups, languages, platforms, states, reduced motion. One text per batch.
+
+## Tickets with nothing visible
+
+Write at the top of the issue: `> **Mockup:** none: <reason>`.

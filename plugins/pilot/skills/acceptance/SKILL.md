@@ -1,0 +1,43 @@
+---
+name: acceptance
+description: Run the acceptance and release of a version once every workstream is merged — freeze the candidate SHA, E2E and interactive QA on that SHA, a production-like pass with real services, owner's manual cases, bugs as issues, pre-build check, build, beta (TestFlight / Play internal / staging), pre-submit check, submission or production deploy only with the owner's explicit OK, release ritual. Use with "/pilot:acceptance X.Y.Z".
+argument-hint: "X.Y.Z"
+---
+
+# Acceptance and release
+
+A linked session `X.Y.Z · Acceptance`, launched by the pilot when every code workstream is merged. It proves the candidate works, then prepares the build and the release. Exact commands are in `docs/pilot/PROJECT.md`. Read the "Acceptance" lessons in `../../reference/lessons.md` first.
+
+## 1. Freeze the candidate
+
+- Base up to date, every PR of the version merged, no `design-sync` open.
+- Version bump in the files the build actually reads, in a small PR reviewed by Codex.
+- **Candidate SHA** = the commit that will be built. Record it in `PILOT.md`.
+- Release PR (e.g. `release/X.Y.Z` → `main`) opened with labels and milestone.
+
+## 2. Test the candidate SHA
+
+- **Cases**: a fixed-format list `e2e/acceptance/vX.Y.Z.md` (id, case, platform, mode Auto/QA/Manual, severity if failing). Each workstream adds its cases in the PR that makes them testable.
+- **E2E (Auto)**: clean tree, release build of the candidate SHA, every journey of the version plus regression. A run on another SHA or a dirty tree is not evidence.
+- **Interactive QA**: what E2E sees badly — motion and smoothness, internal states, the matrix sizes × languages × account states (free, trial, paid, expired) × reduced motion, every platform. Captures as evidence. Stop only your own devices at the end.
+- **Production-like pass** (mandatory before any beta build): signed build, real services (analytics, payments in sandbox, server), **no overrides**, a recorded end-to-end journey (fresh install, sandbox purchase, the headline feature from a cold start), and the gesture list per feature (keyboard, photo, mic, large text, screen reader). Check every feature flag of the version exists in the flag service with the planned state.
+- **Manual cases** for the owner (sandbox payment, real device, notifications, wearables): a short list, each with what they should see; ideally a checklist page they can tick from their phone.
+- **Real beginners**: when the version changes the experience, two or three people from the target audience try the build; note where they hesitate.
+- **Failure**: one `bug` issue per case (milestone of the version) with its severity; fixed by a workstream (PR, Codex, merge); a fix is merged only after the case is replayed on the PR's SHA in a real build; new candidate SHA; redo what was touched.
+
+## 3. Pre-build check (to the owner, by the pilot)
+
+Release PR, candidate SHA, Codex review and its SHA, real CI (`gh pr checks`), E2E on that SHA, QA pass, production-like pass, open bugs. If anything is missing, say it **before** the command. Then build with the `PROJECT.md` command; never auto-submit from a build.
+
+## 4. Beta
+
+- Mobile: production build → TestFlight internal group / Play internal track; check the build carries the right SHA. Web: preview or staging deploy of the candidate SHA.
+- The owner runs their usual tests. Note feedback; bug → back to step 2.
+
+## 5. Pre-submit check, then submission or production deploy
+
+Same check as before the build, plus build numbers, release notes in every language, the owner's test feedback. **Only after the owner's explicit OK on the version and the SHA**, one platform at a time. Distinguish: build, beta upload, submission for review, approval, actual release. Record each event only with its evidence.
+
+## 6. After release
+
+The project's release ritual (`PROJECT.md`): merge to `main`, release receipt, tag on the built commit and GitHub Release (after the owner's OK on the SHA), README, version page in the docs tool, milestone closed. Then collect store reviews, support messages and analytics: the **top three frictions** go to the next version's milestone (`/pilot:product-call` to rank them).
