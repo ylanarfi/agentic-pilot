@@ -58,7 +58,7 @@ Read the full method in [`reference/method.md`](plugins/pilot/reference/method.m
 | `/pilot:mockups X.Y.Z` | mockups, animated previews, design PRs |
 | `/pilot:ux-audit` | audit the key journeys against best-in-class references |
 | `/pilot:acceptance X.Y.Z` | acceptance, build, beta, submission, release |
-| `/pilot:dashboard X.Y.Z` | generate the animated version dashboard from GitHub |
+| `/pilot:dashboard X.Y.Z` | generate the animated version dashboard from GitHub, or publish it on GitHub Pages |
 | `/pilot:catch-up` | get back up to speed in a repository |
 
 ## Requirements

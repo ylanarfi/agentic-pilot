@@ -3,87 +3,178 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
 <title>Version dashboard</title>
+<!-- Visual language after Untitled UI (MIT, https://github.com/untitleduico/react): colour scale, badges, cards. Plain CSS, no dependency. -->
 <style>
   :root {
-    --bg: #f6f5f2; --card: #ffffff; --text: #1c1b19; --muted: #6b6860; --line: #e4e1da;
-    --ok: #1f8a4c; --warn: #b7791f; --bad: #c0392b; --accent: #2f5bd3; --soft: #eef1fb;
-    --radius: 14px; --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+    --gray-25: #fcfcfd; --gray-50: #f9fafb; --gray-100: #f2f4f7; --gray-200: #eaecf0; --gray-300: #d0d5dd;
+    --gray-500: #667085; --gray-600: #475467; --gray-700: #344054; --gray-900: #101828;
+    --brand-50: #f9f5ff; --brand-100: #f4ebff; --brand-200: #e9d7fe; --brand-600: #7f56d9; --brand-700: #6941c6;
+    --success-50: #ecfdf3; --success-200: #abefc6; --success-500: #17b26a; --success-700: #067647;
+    --warning-50: #fffaeb; --warning-200: #fedf89; --warning-500: #f79009; --warning-700: #b54708;
+    --error-50: #fef3f2; --error-200: #fecdca; --error-500: #f04438; --error-700: #b42318;
+    --bg: var(--gray-50); --surface: #ffffff; --line: var(--gray-200); --text: var(--gray-900);
+    --text-2: var(--gray-600); --text-3: var(--gray-500); --soft: var(--gray-100);
+    --shadow-xs: 0 1px 2px rgba(16, 24, 40, 0.05);
+    --shadow-sm: 0 1px 3px rgba(16, 24, 40, 0.1), 0 1px 2px rgba(16, 24, 40, 0.06);
+    --font: "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+    --ease: cubic-bezier(.2, .8, .2, 1);
   }
   @media (prefers-color-scheme: dark) {
-    :root { --bg: #121211; --card: #1c1c1a; --text: #f1efe9; --muted: #a29f96; --line: #2d2c29; --soft: #1f2535; --accent: #7d9cff; }
+    :root {
+      --bg: #0c111d; --surface: #161b26; --line: #1f242f; --text: #f5f5f6; --text-2: #cecfd2; --text-3: #94969c; --soft: #1f242f;
+      --brand-50: #2c1c5f; --brand-100: #2c1c5f; --brand-200: #53389e; --brand-600: #9e77ed; --brand-700: #d6bbfb;
+      --success-50: #053321; --success-200: #085d3a; --success-700: #75e0a7;
+      --warning-50: #4e1d09; --warning-200: #93370d; --warning-700: #fec84b;
+      --error-50: #55160c; --error-200: #912018; --error-700: #fda29b;
+      --shadow-xs: none; --shadow-sm: none;
+    }
   }
   * { box-sizing: border-box; }
-  body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.45 var(--font); }
-  main { max-width: 1100px; margin: 0 auto; padding: 32px 20px 64px; }
-  header { display: flex; gap: 24px; align-items: center; flex-wrap: wrap; margin-bottom: 28px; }
-  h1 { font-size: 28px; margin: 0; letter-spacing: -0.02em; }
-  h2 { font-size: 13px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin: 36px 0 12px; }
-  .sub { color: var(--muted); font-size: 13px; }
-  .ring { width: 84px; height: 84px; flex: none; }
-  .ring circle { fill: none; stroke-width: 9; }
-  .ring .track { stroke: var(--line); }
-  .ring .value { stroke: var(--accent); stroke-linecap: round; transform: rotate(-90deg); transform-origin: 50% 50%; transition: stroke-dashoffset 900ms cubic-bezier(.2,.8,.2,1); }
-  .ring text { font: 600 18px var(--font); fill: var(--text); text-anchor: middle; dominant-baseline: central; }
-  .stats { display: flex; gap: 10px; flex-wrap: wrap; }
-  .stat { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; min-width: 96px; }
-  .stat b { display: block; font-size: 20px; }
-  .stat span { color: var(--muted); font-size: 12px; }
-  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 12px; }
-  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; opacity: 0; transform: translateY(6px); animation: in 420ms cubic-bezier(.2,.8,.2,1) forwards; }
-  .card .letter { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 8px; background: var(--soft); color: var(--accent); font-weight: 700; margin-right: 8px; }
-  .card h3 { margin: 0 0 8px; font-size: 15px; display: flex; align-items: center; }
-  .card p { margin: 4px 0 0; color: var(--muted); font-size: 13px; }
-  .pill { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 12px; font-weight: 600; background: var(--soft); color: var(--accent); }
-  .pill.ok { background: color-mix(in srgb, var(--ok) 15%, transparent); color: var(--ok); }
-  .pill.warn { background: color-mix(in srgb, var(--warn) 18%, transparent); color: var(--warn); }
-  .pill.bad { background: color-mix(in srgb, var(--bad) 15%, transparent); color: var(--bad); }
-  .owner { background: var(--card); border: 1px solid var(--line); border-left: 4px solid var(--warn); border-radius: var(--radius); padding: 14px 18px; white-space: pre-wrap; }
-  table { width: 100%; border-collapse: collapse; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
-  th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); font-size: 14px; vertical-align: top; }
-  th { color: var(--muted); font-weight: 600; font-size: 12px; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 14px/20px var(--font); -webkit-font-smoothing: antialiased; }
+  a { color: inherit; text-decoration: none; }
+  a:hover { color: var(--brand-700); }
+  main { max-width: 1180px; margin: 0 auto; padding: 32px 24px 72px; }
+
+  /* Header */
+  .crumbs { display: flex; align-items: center; gap: 8px; color: var(--text-3); font-weight: 500; margin-bottom: 20px; flex-wrap: wrap; }
+  .crumbs a:hover { color: var(--text); }
+  .crumbs .sep { color: var(--gray-300); }
+  .head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; margin-bottom: 24px; }
+  h1 { font-size: 30px; line-height: 38px; font-weight: 600; margin: 0; letter-spacing: -0.02em; }
+  .sub { color: var(--text-2); font-size: 16px; line-height: 24px; margin-top: 4px; }
+  .tabs { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; box-shadow: var(--shadow-xs); background: var(--surface); }
+  .tabs a { padding: 8px 14px; font-weight: 600; color: var(--text-2); border-left: 1px solid var(--line); }
+  .tabs a:first-child { border-left: 0; }
+  .tabs a.on { background: var(--soft); color: var(--text); }
+
+  /* Metric cards */
+  .metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 16px; margin-bottom: 32px; }
+  .metric { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 20px 24px; box-shadow: var(--shadow-xs); }
+  .metric .label { color: var(--text-2); font-weight: 500; }
+  .metric .value { font-size: 30px; line-height: 38px; font-weight: 600; margin-top: 8px; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+  .metric .value small { font-size: 16px; color: var(--text-3); font-weight: 500; }
+  .bar { height: 8px; background: var(--soft); border-radius: 999px; overflow: hidden; margin-top: 12px; }
+  .bar i { display: block; height: 100%; width: 0; background: var(--brand-600); border-radius: 999px; transition: width 900ms var(--ease); }
+
+  /* Sections */
+  section { margin-top: 32px; }
+  .sh { display: flex; align-items: center; gap: 8px; margin-bottom: 16px; }
+  h2 { font-size: 18px; line-height: 28px; font-weight: 600; margin: 0; }
+  .count { font-size: 12px; font-weight: 500; line-height: 18px; padding: 2px 8px; border-radius: 16px; background: var(--brand-50); color: var(--brand-700); border: 1px solid var(--brand-200); }
+  .panel { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow-xs); overflow: hidden; }
+
+  /* Badges with a dot */
+  .badge { display: inline-flex; align-items: center; gap: 6px; padding: 2px 8px 2px 6px; border-radius: 16px; font-size: 12px; line-height: 18px; font-weight: 500;
+    background: var(--soft); color: var(--text-2); border: 1px solid var(--line); white-space: nowrap; }
+  .badge::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+  .badge.ok { background: var(--success-50); color: var(--success-700); border-color: var(--success-200); }
+  .badge.warn { background: var(--warning-50); color: var(--warning-700); border-color: var(--warning-200); }
+  .badge.bad { background: var(--error-50); color: var(--error-700); border-color: var(--error-200); }
+  .badge.brand { background: var(--brand-50); color: var(--brand-700); border-color: var(--brand-200); }
+
+  /* Waiting for you */
+  .alert { display: flex; gap: 16px; padding: 16px; border: 1px solid var(--warning-200); background: var(--warning-50); border-radius: 12px; }
+  .alert .icon { flex: none; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: color-mix(in srgb, var(--warning-500) 18%, transparent); color: var(--warning-700); font-weight: 700; }
+  .alert h3 { margin: 0 0 4px; font-size: 14px; font-weight: 600; color: var(--warning-700); }
+  .alert pre { margin: 0; font: inherit; white-space: pre-wrap; color: var(--text); }
+  .calm { display: flex; gap: 12px; align-items: center; padding: 16px; border: 1px solid var(--line); background: var(--surface); border-radius: 12px; color: var(--text-2); }
+
+  /* Workstreams */
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
+  .ws { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 20px; box-shadow: var(--shadow-xs); transition: box-shadow 200ms var(--ease), transform 200ms var(--ease); }
+  .ws:hover { box-shadow: var(--shadow-sm); transform: translateY(-1px); }
+  .ws .top { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+  .avatar { flex: none; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; font-weight: 600; font-size: 16px;
+    background: var(--brand-50); color: var(--brand-700); border: 1px solid var(--brand-200); }
+  .ws h3 { margin: 0; font-size: 16px; line-height: 24px; font-weight: 600; }
+  .ws p { margin: 8px 0 0; color: var(--text-3); }
+
+  /* Tables */
+  table { width: 100%; border-collapse: collapse; }
+  th { text-align: left; background: var(--gray-25); color: var(--text-3); font-size: 12px; line-height: 18px; font-weight: 500; padding: 12px 24px; border-bottom: 1px solid var(--line); }
+  @media (prefers-color-scheme: dark) { th { background: transparent; } }
+  td { padding: 16px 24px; border-bottom: 1px solid var(--line); vertical-align: middle; color: var(--text-2); }
   tr:last-child td { border-bottom: 0; }
-  a { color: var(--accent); text-decoration: none; }
-  a:hover { text-decoration: underline; }
-  ul.log { list-style: none; padding: 0; margin: 0; }
-  ul.log li { padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
-  .empty { color: var(--muted); font-style: italic; }
-  @keyframes in { to { opacity: 1; transform: none; } }
+  tbody tr { transition: background 150ms; }
+  tbody tr:hover { background: var(--gray-25); }
+  @media (prefers-color-scheme: dark) { tbody tr:hover { background: var(--soft); } }
+  td.title { color: var(--text); font-weight: 500; }
+  td.title a.num { color: var(--text-3); font-weight: 400; margin-right: 6px; }
+  .num-cell { font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .plus { color: var(--success-700); } .minus { color: var(--error-700); }
+  .scroll { overflow-x: auto; }
+
+  /* Issue groups */
+  details { border-bottom: 1px solid var(--line); }
+  details:last-child { border-bottom: 0; }
+  summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 10px; padding: 12px 24px; background: var(--gray-25); font-weight: 600; }
+  @media (prefers-color-scheme: dark) { summary { background: transparent; } }
+  summary::-webkit-details-marker { display: none; }
+  summary .chev { transition: transform 200ms var(--ease); color: var(--text-3); }
+  details[open] summary .chev { transform: rotate(90deg); }
+  .row { display: flex; align-items: center; gap: 12px; padding: 12px 24px; border-top: 1px solid var(--line); }
+  .row .t { flex: 1; color: var(--text); font-weight: 500; min-width: 0; }
+  .row .labels { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+
+  /* Activity feed */
+  .feed { list-style: none; margin: 0; padding: 8px 24px; }
+  .feed li { position: relative; padding: 12px 0 12px 28px; color: var(--text-2); }
+  .feed li::before { content: ""; position: absolute; left: 4px; top: 18px; width: 8px; height: 8px; border-radius: 50%; background: var(--brand-600); box-shadow: 0 0 0 4px var(--brand-100); }
+  .feed li::after { content: ""; position: absolute; left: 7px; top: 32px; bottom: -6px; width: 2px; background: var(--line); }
+  .feed li:last-child::after { display: none; }
+  .empty { color: var(--text-3); padding: 16px 24px; margin: 0; }
+  footer { margin-top: 40px; color: var(--text-3); font-size: 12px; }
+
+  /* Motion */
+  .rise { opacity: 0; transform: translateY(8px); animation: rise 480ms var(--ease) forwards; }
+  @keyframes rise { to { opacity: 1; transform: none; } }
   @media (prefers-reduced-motion: reduce) {
-    .card { animation: none; opacity: 1; transform: none; }
-    .ring .value { transition: none; }
+    .rise { animation: none; opacity: 1; transform: none; }
+    .bar i, .ws, summary .chev { transition: none; }
   }
 </style>
 </head>
 <body>
 <main>
-  <header>
-    <svg class="ring" viewBox="0 0 84 84" role="img" aria-label="Issues closed">
-      <circle class="track" cx="42" cy="42" r="36"></circle>
-      <circle class="value" id="ring" cx="42" cy="42" r="36"></circle>
-      <text x="42" y="42" id="ringText"></text>
-    </svg>
+  <nav class="crumbs" id="crumbs"></nav>
+  <div class="head">
     <div>
       <h1 id="title"></h1>
       <div class="sub" id="subtitle"></div>
     </div>
-    <div class="stats" id="stats"></div>
-  </header>
+    <nav class="tabs" id="versions" aria-label="Versions"></nav>
+  </div>
 
-  <h2>Waiting for you</h2>
-  <div id="owner"></div>
+  <div class="metrics" id="metrics"></div>
 
-  <h2>Workstreams</h2>
-  <div class="grid" id="workstreams"></div>
+  <section>
+    <div class="sh"><h2>Waiting for you</h2></div>
+    <div id="owner"></div>
+  </section>
 
-  <h2>Pull requests</h2>
-  <div id="prs"></div>
+  <section>
+    <div class="sh"><h2>Workstreams</h2><span class="count" id="wsCount"></span></div>
+    <div class="grid" id="workstreams"></div>
+  </section>
 
-  <h2>Open issues</h2>
-  <div id="issues"></div>
+  <section>
+    <div class="sh"><h2>Pull requests</h2><span class="count" id="prCount"></span></div>
+    <div class="panel scroll" id="prs"></div>
+  </section>
 
-  <h2>Recent log</h2>
-  <ul class="log" id="log"></ul>
+  <section>
+    <div class="sh"><h2>Issues</h2><span class="count" id="issueCount"></span></div>
+    <div class="panel" id="issues"></div>
+  </section>
+
+  <section>
+    <div class="sh"><h2>Recent log</h2></div>
+    <div class="panel"><ul class="feed" id="log"></ul></div>
+  </section>
+
+  <footer id="footer"></footer>
 </main>
 <script>
 const DATA = /*__DATA__*/null;
@@ -94,7 +185,11 @@ const el = (tag, props = {}, ...children) => {
   for (const c of children) if (c != null) n.append(c);
   return n;
 };
-const link = (href, text) => el("a", { href, textContent: text, target: "_blank", rel: "noopener" });
+const link = (href, text, cls) => el("a", { href, textContent: text, target: "_blank", rel: "noopener", class: cls || "" });
+const badge = (text, tone) => el("span", { class: "badge " + (tone || ""), textContent: text });
+const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+let delay = 0;
+const rise = (n) => { n.classList.add("rise"); n.style.animationDelay = (delay += 40) + "ms"; return n; };
 
 function section(md, heading) {
   const re = new RegExp("^##\\s+(?:" + heading + ")[^\\n]*\\n([\\s\\S]*?)(?=^##\\s|$(?![\\s\\S]))", "mi");
@@ -114,73 +209,113 @@ function tone(state) {
   if (/merged|done|fusionn|terminé/.test(s)) return "ok";
   if (/blocked|bloqu|waiting|attend/.test(s)) return "warn";
   if (/fail|red|rouge/.test(s)) return "bad";
-  return "";
+  return "brand";
+}
+function countUp(node, to, suffix) {
+  if (reduced || !to) { node.textContent = to + (suffix || ""); return; }
+  const start = performance.now(), dur = 800;
+  const step = (t) => { const k = Math.min(1, (t - start) / dur), e = 1 - Math.pow(1 - k, 3);
+    node.textContent = Math.round(to * e) + (suffix || ""); if (k < 1) requestAnimationFrame(step); };
+  requestAnimationFrame(step);
 }
 
 const d = DATA;
-const closed = d.issues.filter((i) => i.state === "CLOSED").length;
-const total = d.issues.length || 1;
-const pct = Math.round((closed / total) * 100);
-$("title").textContent = `v${d.version}` + ((d.pilot.match(/^#\s+.*?·\s*(.+)$/m) || [])[1] ? " · " + d.pilot.match(/^#\s+.*?·\s*(.+)$/m)[1] : "");
-$("subtitle").append(link(d.repo.url, d.repo.nameWithOwner), ` · updated ${new Date(d.generatedAt).toLocaleString()}`);
-const C = 2 * Math.PI * 36;
-$("ring").style.strokeDasharray = C;
-$("ring").style.strokeDashoffset = C;
-requestAnimationFrame(() => requestAnimationFrame(() => { $("ring").style.strokeDashoffset = C * (1 - pct / 100); }));
-$("ringText").textContent = pct + "%";
+const versionTitle = (d.pilot.match(/^#\s+.*?·\s*(.+)$/m) || [])[1];
+$("crumbs").append(link(d.repo.url, d.repo.nameWithOwner), el("span", { class: "sep", textContent: "/" }), el("span", { textContent: "Versions" }));
+document.title = d.version ? `v${d.version} · ${d.repo.nameWithOwner}` : `Dashboard · ${d.repo.nameWithOwner}`;
+$("title").textContent = d.version ? `v${d.version}` + (versionTitle ? " · " + versionTitle : "") : "No version in progress";
+$("subtitle").textContent = `Updated ${new Date(d.generatedAt).toLocaleString()}`;
+if (d.base != null && d.versions && d.versions.length > 1)
+  for (const v of d.versions) $("versions").append(el("a", { href: `${d.base}v${v}/`, textContent: `v${v}`, class: v === d.version ? "on" : "" }));
+else $("versions").remove();
+$("footer").textContent = "A snapshot built from GitHub and the version folder. Not evidence: check the PR, SHA, review and CI before a merge or a release.";
 
-const openPRs = d.prs.filter((p) => p.state === "OPEN");
-const merged = d.prs.filter((p) => p.state === "MERGED").length;
-const ready = openPRs.filter((p) => p.codex && p.codex.onHead && p.codex.verdict === "favorable" && p.checks.failed === 0 && p.checks.pending === 0).length;
-for (const [v, l] of [[`${closed}/${d.issues.length}`, "issues closed"], [openPRs.length, "open PRs"], [ready, "ready to merge"], [merged, "merged PRs"]])
-  $("stats").append(el("div", { class: "stat" }, el("b", { textContent: v }), el("span", { textContent: l })));
+if (!d.version) {
+  $("metrics").remove();
+  document.querySelectorAll("section").forEach((s) => s.remove());
+  $("subtitle").textContent += " · open a milestone named vX.Y.Z to see it here.";
+} else {
+  const closed = d.issues.filter((i) => i.state === "CLOSED").length;
+  const pct = d.issues.length ? Math.round((closed / d.issues.length) * 100) : 0;
+  const openPRs = d.prs.filter((p) => p.state === "OPEN");
+  const merged = d.prs.filter((p) => p.state === "MERGED").length;
+  const isReady = (p) => p.codex && p.codex.onHead && p.codex.verdict === "favorable" && p.checks.failed === 0 && p.checks.pending === 0;
+  const ready = openPRs.filter(isReady).length;
 
-const waiting = section(d.decisions, "(Current|En cours)") || section(d.pilot, "(Waiting for the owner|En attente)");
-$("owner").append(waiting ? el("div", { class: "owner", textContent: waiting }) : el("p", { class: "empty", textContent: "Nothing waits for you." }));
+  const metric = (label, value, extra) => {
+    const v = el("div", { class: "value" });
+    const card = rise(el("div", { class: "metric" }, el("div", { class: "label", textContent: label }), v, extra));
+    $("metrics").append(card);
+    return v;
+  };
+  const bar = el("div", { class: "bar" }, el("i"));
+  countUp(metric("Progress", null, bar), pct, "%");
+  requestAnimationFrame(() => requestAnimationFrame(() => { bar.firstChild.style.width = pct + "%"; }));
+  const iv = metric("Issues closed");
+  const ivNum = el("span"); iv.append(ivNum, el("small", { textContent: ` / ${d.issues.length}` }));
+  countUp(ivNum, closed);
+  countUp(metric("Open pull requests"), openPRs.length);
+  countUp(metric("Ready to merge"), ready);
+  countUp(metric("Merged"), merged);
 
-const ws = table(section(d.pilot, "(Workstreams|Chantiers)"));
-if (!ws.length) $("workstreams").append(el("p", { class: "empty", textContent: "No workstream table in PILOT.md yet." }));
-ws.forEach((r, i) => {
-  const state = pick(r, "state", "état");
-  const card = el("div", { class: "card" },
-    el("h3", {}, el("span", { class: "letter", textContent: pick(r, "l") || "·" }), pick(r, "title", "titre")),
-    el("span", { class: "pill " + tone(state), textContent: state || "—" }),
-    el("p", { textContent: [pick(r, "pr"), pick(r, "codex")].filter(Boolean).join(" · ") }),
-    el("p", { textContent: pick(r, "issues") }));
-  card.style.animationDelay = i * 60 + "ms";
-  $("workstreams").append(card);
-});
+  const waiting = section(d.decisions, "(Current|En cours)") || section(d.pilot, "(Waiting for the owner|En attente)");
+  $("owner").append(rise(waiting
+    ? el("div", { class: "alert" }, el("div", { class: "icon", textContent: "!" }), el("div", {}, el("h3", { textContent: "Your call" }), el("pre", { textContent: waiting })))
+    : el("div", { class: "calm" }, badge("clear", "ok"), "Nothing waits for you.")));
 
-if (!d.prs.length) $("prs").append(el("p", { class: "empty", textContent: "No pull request in this milestone yet." }));
-else {
-  const t = el("table", {}, el("tr", {}, ...["PR", "State", "Codex", "Checks", "Size"].map((h) => el("th", { textContent: h }))));
-  for (const p of d.prs) {
-    const cx = p.codex
-      ? el("span", { class: "pill " + (p.codex.verdict === "favorable" && p.codex.onHead ? "ok" : "warn"),
-          textContent: (p.codex.verdict === "favorable" ? "favorable" : `${p.codex.findings} to fix`) + (p.codex.onHead ? "" : " · stale SHA") })
-      : el("span", { class: "pill", textContent: "not reviewed" });
-    const ck = p.checks.total === 0 ? "—" : p.checks.failed ? `${p.checks.failed} failing` : p.checks.pending ? `${p.checks.pending} pending` : "green";
-    t.append(el("tr", {},
-      el("td", {}, link(p.url, `#${p.number}`), " ", p.title),
-      el("td", {}, el("span", { class: "pill " + (p.state === "MERGED" ? "ok" : ""), textContent: p.isDraft ? "draft" : p.state.toLowerCase() })),
-      el("td", {}, cx),
-      el("td", {}, el("span", { class: "pill " + (ck === "green" ? "ok" : /failing/.test(ck) ? "bad" : ""), textContent: ck })),
-      el("td", { textContent: `+${p.additions} −${p.deletions}` })));
+  const ws = table(section(d.pilot, "(Workstreams|Chantiers)"));
+  $("wsCount").textContent = ws.length;
+  if (!ws.length) $("workstreams").append(el("p", { class: "empty", textContent: "No workstream table in PILOT.md yet." }));
+  for (const r of ws) {
+    const state = pick(r, "state", "état");
+    const meta = [pick(r, "pr"), pick(r, "codex")].filter(Boolean).join(" · ");
+    $("workstreams").append(rise(el("div", { class: "ws" },
+      el("div", { class: "top" }, el("div", { class: "avatar", textContent: pick(r, "l") || "·" }), el("h3", { textContent: pick(r, "title", "titre") })),
+      badge(state || "—", tone(state)),
+      meta ? el("p", { textContent: meta }) : null,
+      pick(r, "issues") ? el("p", { textContent: "Issues " + pick(r, "issues") }) : null)));
   }
-  $("prs").append(t);
-}
 
-const open = d.issues.filter((i) => i.state === "OPEN");
-if (!open.length) $("issues").append(el("p", { class: "empty", textContent: "Every issue of the milestone is closed." }));
-else {
-  const t = el("table", {}, el("tr", {}, el("th", { textContent: "Issue" }), el("th", { textContent: "Labels" })));
-  for (const i of open) t.append(el("tr", {}, el("td", {}, link(i.url, `#${i.number}`), " ", i.title), el("td", { textContent: i.labels.map((l) => l.name).join(", ") })));
-  $("issues").append(t);
-}
+  $("prCount").textContent = d.prs.length;
+  if (!d.prs.length) $("prs").append(el("p", { class: "empty", textContent: "No pull request in this milestone yet." }));
+  else {
+    const order = (p) => (p.state === "OPEN" ? (isReady(p) ? 0 : 1) : p.state === "MERGED" ? 2 : 3);
+    const body = el("tbody");
+    for (const p of [...d.prs].sort((a, b) => order(a) - order(b) || b.number - a.number)) {
+      const cx = p.codex
+        ? badge((p.codex.verdict === "favorable" ? "favorable" : `${p.codex.findings} to fix`) + (p.codex.onHead ? "" : " · stale SHA"),
+            p.codex.verdict === "favorable" && p.codex.onHead ? "ok" : "warn")
+        : badge("not reviewed");
+      const ck = p.checks.total === 0 ? ["no checks", ""] : p.checks.failed ? [`${p.checks.failed} failing`, "bad"] : p.checks.pending ? [`${p.checks.pending} pending`, "warn"] : ["green", "ok"];
+      const st = p.isDraft ? ["draft", ""] : p.state === "MERGED" ? ["merged", "ok"] : p.state === "CLOSED" ? ["closed", ""] : isReady(p) ? ["ready", "brand"] : ["open", "brand"];
+      body.append(el("tr", {},
+        el("td", { class: "title" }, link(p.url, `#${p.number}`, "num"), p.title),
+        el("td", {}, badge(...st)),
+        el("td", {}, cx),
+        el("td", {}, badge(...ck)),
+        el("td", { class: "num-cell" }, el("span", { class: "plus", textContent: `+${p.additions}` }), " ", el("span", { class: "minus", textContent: `−${p.deletions}` }))));
+    }
+    $("prs").append(rise(el("table", {},
+      el("thead", {}, el("tr", {}, ...["Pull request", "State", "Codex", "Checks", "Size"].map((h) => el("th", { textContent: h })))), body)));
+  }
 
-const log = section(d.pilot, "(Log|Journal)").split("\n").filter((l) => l.trim().startsWith("-")).slice(-8).reverse();
-if (!log.length) $("log").append(el("li", { class: "empty", textContent: "No log entries yet." }));
-for (const l of log) $("log").append(el("li", { textContent: l.replace(/^\s*-\s*/, "") }));
+  $("issueCount").textContent = d.issues.length;
+  if (!d.issues.length) $("issues").append(el("p", { class: "empty", textContent: "No issue in this milestone yet." }));
+  for (const [label, state, t, open] of [["Open", "OPEN", "brand", true], ["Closed", "CLOSED", "ok", false]]) {
+    const list = d.issues.filter((i) => i.state === state);
+    if (!list.length) continue;
+    const g = el("details", { open },
+      el("summary", {}, el("span", { class: "chev", textContent: "›" }), badge(label, t), el("span", { textContent: list.length, style: "color:var(--text-3);font-weight:500" })));
+    for (const i of list)
+      g.append(el("div", { class: "row" }, link(i.url, `#${i.number}`, "num"), el("span", { class: "t", textContent: i.title }),
+        el("span", { class: "labels" }, ...i.labels.slice(0, 3).map((l) => badge(l.name)))));
+    $("issues").append(g);
+  }
+
+  const log = section(d.pilot, "(Log|Journal)").split("\n").filter((l) => l.trim().startsWith("-")).slice(-8).reverse();
+  if (!log.length) $("log").append(el("li", { class: "empty", textContent: "No log entries yet." }));
+  for (const l of log) $("log").append(el("li", { textContent: l.replace(/^\s*-\s*/, "") }));
+}
 </script>
 </body>
 </html>

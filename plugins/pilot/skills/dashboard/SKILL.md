@@ -16,7 +16,14 @@ The script lives next to this skill, in `scripts/dashboard.mjs` (with its `dashb
 node <this skill's folder>/scripts/dashboard.mjs X.Y.Z
 ```
 
-Options: `--out <file.html>` (default `docs/versions/vX.Y.Z/dashboard.html`), `--pilot <PILOT.md>` and `--decisions <DECISIONS.md>` when the working copies live elsewhere. The script prints the path of the page.
+Options: `--site <dir>` (one page per open milestone, for a static host, as the web version does), `--out <file.html>` (default `docs/versions/vX.Y.Z/dashboard.html`), `--pilot <PILOT.md>` and `--decisions <DECISIONS.md>` when the working copies live elsewhere. The script prints the path of the page.
+
+## Web version (GitHub Pages)
+
+`/pilot:setup` can install `.github/workflows/pilot-dashboard.yml` and copy these scripts to `scripts/pilot/dashboard/`. The workflow runs `node scripts/pilot/dashboard/dashboard.mjs --site _site` every 30 minutes, on every push to the default branch, on issue and milestone changes, and on demand, then deploys to GitHub Pages: one page per open milestone `vX.Y.Z` at `/vX.Y.Z/`, the oldest open version at the root, with tabs to switch.
+
+- GitHub data is at most 30 minutes old. Workstreams, "Waiting for you" and the log come from the committed `PILOT.md` and `DECISIONS.md`, so they change when the version folder is synced (`../../reference/method.md`).
+- The workflow refuses to publish a private repository unless the repository variable `PILOT_DASHBOARD_PUBLIC` is `true`: on most plans a Pages site is public even when the repository is not.
 
 ## What it shows, and where it comes from
 
@@ -25,7 +32,7 @@ Options: `--out <file.html>` (default `docs/versions/vX.Y.Z/dashboard.html`), `-
 | Progress ring, counters | issues and PRs of the milestone `vX.Y.Z` |
 | Waiting for you | `## Current` of `DECISIONS.md`, else `## Waiting for the owner` of `PILOT.md` |
 | Workstream cards | the `## Workstreams` table of `PILOT.md` (columns L, Title, Issues, State, PR, Codex) |
-| Pull requests | `gh pr list --search milestone:vX.Y.Z`: Codex verdict (the latest review that mentions Codex, flagged "stale SHA" when it is not on the head), checks, size |
+| Pull requests | `gh pr list --search milestone:vX.Y.Z`: Codex verdict (the latest review by or mentioning Codex, flagged "stale SHA" when it is not on the head; findings are the `P0`–`P2` items of the review, or its P0–P2 inline comments for Codex in GitHub), checks, size |
 | Recent log | the last eight lines of `## Log` in `PILOT.md` |
 
 French headings (`Chantiers`, `En cours`, `Journal`, `En attente`) are read too.
