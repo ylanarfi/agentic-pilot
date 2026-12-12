@@ -20,6 +20,8 @@ const usage = () => {
 
 const root = execFileSync("git", ["rev-parse", "--show-toplevel"], { encoding: "utf8" }).trim();
 const gh = (...a) => JSON.parse(execFileSync("gh", a, { encoding: "utf8", maxBuffer: 64 << 20 }));
+// Every page of a REST list: --paginate prints one JSON array per page, --slurp wraps them in one array.
+const ghAll = (path) => gh("api", path, "--paginate", "--slurp").flat();
 const repo = gh("repo", "view", "--json", "nameWithOwner,url");
 const here = dirname(fileURLToPath(import.meta.url));
 const template = readFileSync(join(here, "dashboard.template.html"), "utf8");
@@ -37,7 +39,7 @@ function collect(version, { pilot, decisions } = {}) {
   // Latest review that looks like a Codex review, and whether it is on the head SHA.
   for (const pr of prs) {
     try {
-      const reviews = gh("api", `repos/${repo.nameWithOwner}/pulls/${pr.number}/reviews`, "--paginate");
+      const reviews = ghAll(`repos/${repo.nameWithOwner}/pulls/${pr.number}/reviews`);
       const codex = reviews.filter((r) => /codex/i.test(`${r.user?.login || ""} ${r.body || ""}`)).pop();
       if (codex) {
         const body = codex.body || "";
@@ -47,14 +49,14 @@ function collect(version, { pilot, decisions } = {}) {
         // review's inline comments (Codex in GitHub).
         let findings = (body.match(/\bP[0-2]\.\d+/g) || []).length;
         if (!findings) {
-          const comments = gh("api", `repos/${repo.nameWithOwner}/pulls/${pr.number}/reviews/${codex.id}/comments`, "--paginate");
+          const comments = ghAll(`repos/${repo.nameWithOwner}/pulls/${pr.number}/reviews/${codex.id}/comments`);
           findings = comments.filter((c) => /\bP[0-2] Badge\b|^\s*\**P[0-2]\b/m.test(c.body || "")).length;
         }
         pr.codex = { sha: codex.commit_id, onHead: codex.commit_id === pr.headRefOid, verdict, findings, url: codex.html_url, at: codex.submitted_at };
       }
       // Codex in GitHub answers a clean review with a PR comment, not a review:
       // "Didn't find any major issues" and "Reviewed commit: `<sha>`".
-      const comments = gh("api", `repos/${repo.nameWithOwner}/issues/${pr.number}/comments`, "--paginate");
+      const comments = ghAll(`repos/${repo.nameWithOwner}/issues/${pr.number}/comments`);
       const clean = comments.filter((c) => /codex/i.test(c.user?.login || "") && /didn.t find any major issues/i.test(c.body || "")).pop();
       const cleanSha = clean && (clean.body.match(/Reviewed commit:\**\s*`([0-9a-f]{7,40})`/i) || [])[1];
       if (cleanSha && (!pr.codex || clean.created_at > pr.codex.at)) {
@@ -87,7 +89,7 @@ function write(out, data) {
 const site = opt("--site");
 if (site) {
   // Every open milestone named vX.Y.Z, oldest version first; the oldest is also the home page.
-  const milestones = gh("api", `repos/${repo.nameWithOwner}/milestones?state=open&per_page=100`);
+  const milestones = ghAll(`repos/${repo.nameWithOwner}/milestones?state=open&per_page=100`);
   const versions = milestones.map((m) => m.title.match(/^v(\d+\.\d+\.\d+\S*)$/)?.[1]).filter(Boolean).sort(bySemver);
   if (!versions.length) {
     write(join(site, "index.html"), { version: null, versions, repo, generatedAt: new Date().toISOString(), issues: [], prs: [], pilot: "", decisions: "", base: "" });
