@@ -23,6 +23,8 @@ permissions:
   contents: read
   issues: read
   pull-requests: read
+  checks: read
+  statuses: read
   pages: write
   id-token: write
 
