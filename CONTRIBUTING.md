@@ -16,10 +16,12 @@ Thanks for helping. Contributions in English or French are welcome; the skills a
 - **Short and imperative.** A skill is read by a model at every use: every line costs context. Prefer one precise rule to three vague ones.
 - **One topic per PR**, with a description that says why.
 - **Scripts** stay dependency-free (bash, `gh`, `node` built-ins). Check them with `bash -n` and `node --check`, and describe how you tested them.
-- Validate the plugin before opening the PR:
+- Run the checks before opening the PR (the same ones run on every PR):
   ```bash
+  node scripts/check.mjs
   claude plugin validate .
   ```
+  `scripts/check.mjs` checks the manifests, each skill's frontmatter, script syntax and relative links. CI also runs gitleaks and shellcheck.
 
 ## How a change is reviewed
 
