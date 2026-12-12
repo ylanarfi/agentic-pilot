@@ -30,7 +30,7 @@ function collect(version, { pilot, decisions } = {}) {
   const milestone = `v${version}`;
   const versionDir = join(root, "docs", "versions", milestone);
   const issues = gh("issue", "list", "--milestone", milestone, "--state", "all", "--limit", "500",
-    "--json", "number,title,state,labels,url,closedAt");
+    "--json", "number,title,state,labels,url,createdAt,closedAt");
   const prs = gh("pr", "list", "--state", "all", "--limit", "200", "--search", `milestone:${milestone}`,
     "--json", "number,title,state,url,headRefOid,headRefName,baseRefName,mergedAt,isDraft,statusCheckRollup,additions,deletions");
 
