@@ -16,8 +16,9 @@ Files to copy live next to this skill: `templates/` and `scripts/`. Read `../../
    - the section `templates/CLAUDE-section.md` at the end of `CLAUDE.md`;
    - `.github/pull_request_template.md` from `templates/github/`;
    - `scripts/pilot/codex-review.sh` and `scripts/pilot/merge-pr.sh` from `scripts/` (executable).
+   - if the owner wants the web dashboard (ask in step 4): `scripts/pilot/dashboard/` from `../dashboard/scripts/` and `.github/workflows/pilot-dashboard.yml` from `templates/github/workflows/` (replace `main` with the default branch). Then enable GitHub Pages with the source "GitHub Actions" (`gh api -X POST repos/{owner}/{repo}/pages -f build_type=workflow`, or Settings → Pages). For a private repository, warn that a Pages site is usually public and leave the `PILOT_DASHBOARD_PUBLIC` variable to the owner.
 3. **GitHub** (`gh`): labels `design`, `design-sync`, `bug`, `docs`, and `workstream:A`…`workstream:H` when missing. Branch protection on the default branch if the owner allows it: PR required, CI required.
-4. **Ask the owner only what cannot be deduced**, in one short message: the product compass (3–6 lines), the platforms and languages, where the live mockups are. Offer a draft compass written from the README for them to correct.
+4. **Ask the owner only what cannot be deduced**, in one short message: the product compass (3–6 lines), the platforms and languages, where the live mockups are, and whether they want the web dashboard on GitHub Pages. Offer a draft compass written from the README for them to correct.
 5. Check the tooling and report what is missing: `gh auth status`, `codex --version` (the reviewer), the E2E tool, simulators.
 6. Open a PR `chore: set up the pilot method` with these files. It follows the normal review loop.
 

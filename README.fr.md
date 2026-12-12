@@ -58,7 +58,7 @@ La méthode complète est dans [`reference/method.md`](plugins/pilot/reference/m
 | `/pilot:mockups X.Y.Z` | maquettes, aperçus animés, PR de design |
 | `/pilot:ux-audit` | auditer les parcours clés face aux meilleures références |
 | `/pilot:acceptance X.Y.Z` | recette, build, bêta, soumission, publication |
-| `/pilot:dashboard X.Y.Z` | générer le tableau de bord animé de la version depuis GitHub |
+| `/pilot:dashboard X.Y.Z` | générer le tableau de bord animé de la version depuis GitHub, ou le publier sur GitHub Pages |
 | `/pilot:catch-up` | se remettre à jour dans un dépôt |
 
 ## Prérequis
