@@ -22,7 +22,7 @@ If `docs/versions/vX.Y.Z/PILOT.md` exists: re-read it, the milestone, open PRs a
    - `M · Mockups and UX` when mockups are missing or the version changes the experience;
    - `R · Acceptance` at the end of the version.
 
-   **Pick a profile for each** from `docs/pilot/agents/` (table in `../../reference/agents/README.md`), by the tickets' labels and nature: `ux-ui-designer`, `video-3d`, `ci-infra`, `app-developer` (default), `qa`, or a project profile. Mockups and UX takes `ux-ui-designer`, Acceptance takes `qa`; the decisions desk has none.
+   **Pick a profile for each** from `docs/pilot/agents/` (table in `../../reference/agents/README.md`), by the tickets' labels and nature: `ux-ui-designer`, `video-3d`, `ci-infra`, `app-developer` (default), `qa`, or a project profile. Mockups and UX takes `ux-ui-designer`, Acceptance takes `qa`; the decisions desk has none. A code workstream is never `ux-ui-designer`, even for visible screens: it is `app-developer`, which loads the design skills.
 3. **Prepare**: base branch per `PROJECT.md` (e.g. `release/X.Y.Z` cut from an up-to-date `main`, pushed, and tracked locally so worktrees can be cut from it); `docs/versions/vX.Y.Z/PILOT.md` (template below), `DECISIONS.md` (template in `../decisions/SKILL.md`), `FEEDBACK.md` (a title, then one line per refusal, format in `../../reference/method.md`), `workstreams/`.
 4. **Launch now, without waiting for the owner.** The scope analysis is shown to the owner as information, not as a question. Only product questions wait, and they wait in the decisions desk while workstreams progress on everything else. Order: decisions desk, mockups, then the first wave (three code workstreams at most).
 

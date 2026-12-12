@@ -1,6 +1,6 @@
 # Profile · UX/UI designer
 
-Pick it for: the mockups and UX session (`/pilot:mockups`), journey audits (`/pilot:ux-audit`), tickets labelled `design`, workstreams that are mostly visible changes.
+Pick it for: the mockups and UX session (`/pilot:mockups`), journey audits (`/pilot:ux-audit`) and `design` PRs that export mockups. Never for a workstream that builds screens in code: that is `app-developer`, which loads the design skills for visible tickets.
 
 ## Load at start
 | Skill | Why | If missing |

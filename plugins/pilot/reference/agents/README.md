@@ -14,13 +14,13 @@ The pilot picks one profile per workstream when it splits the version (`/pilot:s
 
 | Profile | Pick it for |
 |---|---|
-| [`ux-ui-designer`](ux-ui-designer.md) | the mockups and UX session, journey audits, tickets labelled `design`, workstreams that are mostly visible changes |
+| [`ux-ui-designer`](ux-ui-designer.md) | the mockups and UX session, journey audits, `design` PRs (mockup exports). Never a code workstream: building visible screens is `app-developer` with the design skills |
 | [`video-3d`](video-3d.md) | motion design, video rendering, 3D scenes, generated media, animated previews built in code |
 | [`ci-infra`](ci-infra.md) | CI, build and release pipelines, infrastructure, dependencies, scripts, security configuration |
-| [`app-developer`](app-developer.md) | features and bug fixes in the app or site code (the default) |
+| [`app-developer`](app-developer.md) | features and bug fixes in the app or site code, visible screens included (the default) |
 | [`qa`](qa.md) | the acceptance session, E2E suites, test infrastructure, bug reproduction |
 
-A workstream that mixes kinds takes the profile of most of its tickets and loads the extra skill a ticket needs (for example, `app-developer` loads the accessibility skill for a visible ticket). No profile fits: use `app-developer` and note it in `PILOT.md`; two such workstreams make the case for a new profile.
+A workstream that mixes kinds takes the profile of most of its tickets and loads the extra skill a ticket needs (for example, `app-developer` loads the design and accessibility skills for a visible ticket). No profile fits: use `app-developer` and note it in `PILOT.md`; two such workstreams make the case for a new profile.
 
 ## Profile format
 
