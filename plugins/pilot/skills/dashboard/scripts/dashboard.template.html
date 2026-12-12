@@ -230,7 +230,7 @@ function table(md) {
   const head = cells(rows[0]).map((h) => h.toLowerCase());
   return rows.slice(2).map(cells).filter((r) => r.some(Boolean)).map((r) => Object.fromEntries(head.map((h, i) => [h, r[i] || ""])));
 }
-const pick = (row, ...keys) => { for (const k of keys) for (const h of Object.keys(row)) if (h.startsWith(k)) return row[h]; return ""; };
+const pick = (row, ...keys) => { for (const k of keys) { if (k in row) return row[k]; for (const h of Object.keys(row)) if (h.startsWith(k)) return row[h]; } return ""; };
 const refs = (s) => [...(s || "").matchAll(/#(\d+)/g)].map((m) => Number(m[1]));
 function tone(state) {
   const s = state.toLowerCase();

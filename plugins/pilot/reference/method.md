@@ -7,28 +7,34 @@ The golden rule: **mockup first for anything visible, one PR per ticket, a favor
 | Who | Does | Never does |
 |---|---|---|
 | **Owner** (you, the human) | decides product and priorities, validates mockups and design deviations on animated previews, tests on real devices when a ticket asks, signs in to their own accounts, approves the SHA to build, submit and tag | write code, open or merge PRs, run reviews or scripts |
-| **Pilot** (one Claude Code session per version) | reviews the issues, splits the version into workstreams, launches them on its own, tracks the dashboard, triages questions, merges ready PRs, keeps the scope | write product code |
-| **Workstream** (one linked session per category of tickets, in its own git worktree) | scopes, builds, tests, opens the PR, runs the Codex review, fixes until favorable, reports to the pilot | merge, touch another workstream's files, talk product with the owner directly |
+| **Pilot** (one Claude Code session per version) | reviews the issues, splits the version into workstreams, picks each one's profile, launches them on its own, decides technical questions, keeps the owner informed, merges ready PRs, keeps the scope | write product code |
+| **Workstream** (one linked session per category of tickets, in its own git worktree, started with a role profile) | loads its profile's skills and lists them in its first message, scopes, builds, tests, opens the PR, runs the Codex review, fixes until favorable, logs every refusal, reports to the pilot | merge, touch another workstream's files, talk product with the owner directly |
 | **Decisions desk** (linked session) | puts **one** decision or manual task at a time in front of the owner, with context and a recommendation, and reports answers word for word | decide for the owner, mix two topics |
 | **Mockups / UX** (linked session) | journey audits, experience charter, mockups in the design tool, animated previews, second opinion from Codex | write app code |
 | **Codex** (CLI, read-only) | reviews every PR against `AGENTS.md`, numbered P0–P3 findings, re-reviews fixes | build features, merge |
 
 The owner talks to the pilot and the decisions desk. Everything else (code, PRs, reviews, merges, GitHub setup) is Claude's job, without asking.
 
-### When to involve the owner
+### Governance: who decides what
 
-Only for:
+**Everything technical is decided between agents**: architecture, libraries, code structure, test strategy, splitting tickets, merge order, how to answer a review finding. A workstream proposes, the pilot decides, Codex reviews; when a workstream and Codex disagree, the pilot arbitrates with evidence. None of it goes to the owner, not even as information to confirm.
+
+The owner is asked only for:
 1. **Product decisions**: what the app does, says or looks like, priorities, scope, pricing, legal text.
-2. **Manual tasks nobody else can do**: signing in to their accounts, approving a payment or a store submission, testing on their own device. Before asking, try to do it yourself (CLI, API, computer use, browser).
+2. **Authorization clicks on screen**: what only they can do on their own screen or device, such as signing in, accepting a permission prompt, connecting an account or a tool, approving a payment, testing on their own device. Before asking, try to do it yourself (CLI, API, computer use, browser).
 3. **Irreversible steps**: production, store submission, publishing, tags and releases. Explicit approval in the conversation, on the version and the SHA.
 
-Everything technical (architecture, libraries, code structure, test strategy, splitting tickets, merge order) is decided by the pilot and the workstreams. Workstreams **start without waiting for the owner**: the pilot launches them as soon as the scope analysis is done.
+Workstreams **start without waiting for the owner**: the pilot launches them as soon as the scope analysis is done.
+
+**The pilot informs the owner without being asked.** At each change that matters (workstreams launched, PR opened or merged, a workstream blocked or finished, a version milestone) it sends a short update: what changed, what is next, and whether anything waits for them. Several changes at once make one message, not several. The owner never has to ask "where are we?"; the dashboard answers it too.
 
 ## Where things live
 
 - **Project adapter**: `docs/pilot/PROJECT.md` in the repo (template in the `setup` skill). Repo, base branch, merge mode, commands, devices, services, product compass. Read it before anything.
 - **Version folder**: `docs/versions/vX.Y.Z/` in the main checkout: `PILOT.md` (dashboard), `DECISIONS.md` (owner queue), `workstreams/<L>-<name>.md` (each workstream's memory). Kept as an uncommitted working copy during the version and synced by a `docs` PR at milestones only (otherwise the reviewer keeps re-reading a dashboard that is always stale).
 - **Owner rules**: `docs/pilot/RULES.md`, standing rules the owner gave, each with its date and exact words.
+- **Agent profiles**: `docs/pilot/agents/<profile>.md`, one per role (UX/UI designer, video and 3D, CI and infrastructure, app developer, QA): the skills to load at start, what the role produces and never does, and the rules it learned. Base profiles in `../reference/agents/`.
+- **Feedback log**: `docs/versions/vX.Y.Z/FEEDBACK.md`, every refusal of the version, kept like `PILOT.md` as a working copy.
 - **GitHub**: milestone `vX.Y.Z` = the version; one issue = one PR.
 - **Docs tool** (Notion, Docs, wiki): optional, updated on the triggers `AGENTS.md` defines.
 
@@ -45,12 +51,23 @@ Issue ─▶ Design gate ─▶ Scope (workstream file) ─▶ Code + tests ─�
 Review issues ─▶ Scope analysis ─▶ Workstreams (waves of ≤ 3) ─▶ all merged
    ─▶ Acceptance (E2E + interactive QA on the candidate SHA) ─▶ pre-build check ─▶ build
    ─▶ beta (TestFlight / Play internal / staging) ─▶ owner tests ─▶ pre-submit check
-   ─▶ submit / deploy (owner's explicit OK) ─▶ release ritual ─▶ frictions feed the next version
+   ─▶ submit / deploy (owner's explicit OK) ─▶ release ritual ─▶ feedback → skills ─▶ frictions feed the next version
 ```
+
+## Agents that learn
+
+Each workstream works as a specialist, and each version makes the specialists better:
+
+1. **Profile**: the pilot gives every workstream a role profile. The profile lists the skills to load at start (for a UX/UI designer: an Apple-style design skill, a design-quality skill, accessibility, a reference library such as Mobbin).
+2. **Proof at launch**: the workstream's first message lists the skills it actually loaded, the ones missing and its fallback, and how many learned rules it read. The pilot checks it against the profile before anything else.
+3. **Every refusal is logged**: when the owner rejects something, or Codex raises a P0, P1 or P2 that gets fixed, or acceptance finds a bug, the session that received it adds a line to `FEEDBACK.md`: date, profile, source, what was refused (link), why (the owner's words or the finding), the fix.
+4. **Feedback → skills** (`/pilot:learn X.Y.Z`, end of version): each reusable refusal becomes a rule in the role's profile, with the example that caused it, in one PR reviewed by Codex and merged by the pilot. The next version's workstreams start with it.
+
+`FEEDBACK.md` line format: `- YYYY-MM-DD · <profile> · <source: owner | Codex P1.2 PR #n | acceptance> · refused: <what, link> · why: <words> · fix: <what changed>`.
 
 ## Non-negotiable rules
 
-1. **Linked sessions, never hidden agents** for workstreams. The owner follows everything in the sidebar. Subagents are for wide reads inside a session.
+1. **Linked sessions, never hidden agents** for workstreams, each started with a role profile. The owner follows everything in the sidebar. Subagents are for wide reads inside a session.
 2. **One topic per session.** An idea outside the version becomes an issue in another milestone.
 3. **At most three code workstreams at once**, on separate files. The pilot plans dependencies and merge order.
 4. **One PR per ticket**, reviewable in one pass (under ~800 changed lines excluding tests). Bigger tickets are split.
@@ -61,3 +78,5 @@ Review issues ─▶ Scope analysis ─▶ Workstreams (waves of ≤ 3) ─▶ a
 9. **Every workstream report** starts with `vX.Y.Z · workstream L · <title>` and ends with state, branch, SHA, PR, next step, then **"For the owner:"** (or "nothing").
 10. **Look before asking**: before any question, search the tickets, comments, docs and past decisions.
 11. **Visual validation only**: UX/UI is validated on a visual, animated preview, never on a text description.
+12. **Skills are proven, not assumed**: a workstream's first message lists the skills it loaded; a missing one is named with its fallback.
+13. **No refusal is lost**: every refusal from the owner, Codex or acceptance goes to `FEEDBACK.md`, and `/pilot:learn` turns it into a rule at the end of the version.

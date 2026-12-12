@@ -12,6 +12,7 @@ Files to copy live next to this skill: `templates/` and `scripts/`. Read `../../
 2. **Create**, without overwriting anything that exists (merge by hand instead, and show the diff):
    - `docs/pilot/PROJECT.md` from `templates/PROJECT.md`, filled with what you found;
    - `docs/pilot/RULES.md` from `templates/RULES.md` (empty list);
+   - `docs/pilot/agents/` from `../../reference/agents/` (the five profiles and the README). In each profile's "Load at start", replace each kind of skill with the exact name of the installed skill that fits (check the skills and connectors available in this session), or write `missing: <what to install>`. List the missing ones in the report;
    - `AGENTS.md` from `templates/AGENTS.md` (append a section if one exists);
    - the section `templates/CLAUDE-section.md` at the end of `CLAUDE.md`;
    - `.github/pull_request_template.md` from `templates/github/`;
@@ -22,4 +23,4 @@ Files to copy live next to this skill: `templates/` and `scripts/`. Read `../../
 5. Check the tooling and report what is missing: `gh auth status`, `codex --version` (the reviewer), the E2E tool, simulators.
 6. Open a PR `chore: set up the pilot method` with these files. It follows the normal review loop.
 
-Report: files created, what you filled, what still needs the owner, then "Next: `/pilot:start X.Y.Z`".
+Report: files created, what you filled, the skills missing per profile, what still needs the owner, then "Next: `/pilot:start X.Y.Z`".

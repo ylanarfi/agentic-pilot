@@ -6,12 +6,14 @@ argument-hint: "X.Y.Z"
 
 # Mockups and UX session
 
-A linked session titled `X.Y.Z · Mockups and UX`. It keeps design ahead of code. Read `../../reference/ux-method.md` and the product compass in `docs/pilot/PROJECT.md`.
+A linked session titled `X.Y.Z · Mockups and UX`, with the `ux-ui-designer` profile. It keeps design ahead of code. Read `../../reference/ux-method.md` and the product compass in `docs/pilot/PROJECT.md`.
+
+**On start**: load the profile `docs/pilot/agents/ux-ui-designer.md` (else `../../reference/agents/ux-ui-designer.md`), invoke every skill in its "Load at start" table and read its learned rules. Your first message lists the skills loaded, the ones missing with their fallback, and the number of learned rules, in the format of `../workstream/SKILL.md`.
 
 ## Tools
 
 - **Design tool**: Claude Design canvases (Artifacts of type Design) or the project's tool (Figma…). One canvas per journey or ticket, one frame per state.
-- **Design skills**: load an Apple-style interaction design skill and a design-review / AI-slop detection skill before drawing. Translate them into the app's design system, never the reverse.
+- **Design skills**: the ones your profile loads. Translate them into the app's design system, never the reverse.
 - **Mobbin** (or comparable references): two or three references per journey, cited on the canvas.
 - **The app's code**: rebuild the current screen from real components, tokens and copy, so the mockup is buildable and shows before/after.
 
@@ -28,7 +30,7 @@ A linked session titled `X.Y.Z · Mockups and UX`. It keeps design ahead of code
 4. Self-review against the charter and the AI-made checklist; touch targets ≥ 44 pt, contrast, consistency with neighbouring screens.
 5. **Animated preview**: publish the frames with their transitions (prototype or recorded preview).
 6. **Second opinion**: ask Codex to critique the preview against the charter (`codex exec` with a visual-capable model). Fix or argue.
-7. Send the preview to the decisions desk for the owner's validation (via the pilot).
+7. Send the preview to the decisions desk for the owner's validation (via the pilot). A rejection or a change asked by the owner: one line in `FEEDBACK.md` with their words, then redraw.
 8. After validation: link the mockup at the top of the issue (`> **Mockup:** [canvas](link), frames "…"`), export to `design/` in a `design/<issue>-<slug>` PR (no code), tell the pilot.
 
 ## If the owner prefers to draw it

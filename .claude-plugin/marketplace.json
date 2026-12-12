@@ -6,7 +6,7 @@
     {
       "name": "pilot",
       "source": "./plugins/pilot",
-      "description": "One pilot session per version, parallel workstream sessions in their own worktrees, design gate, Codex review loop, evidence-based merges and release QA."
+      "description": "One pilot session per version, parallel workstream sessions in their own worktrees, each started as a role profile that learns from every refusal, design gate, Codex review loop, evidence-based merges and release QA."
     }
   ]
 }
