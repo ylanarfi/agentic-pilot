@@ -50,7 +50,15 @@ function collect(version, { pilot, decisions } = {}) {
           const comments = gh("api", `repos/${repo.nameWithOwner}/pulls/${pr.number}/reviews/${codex.id}/comments`, "--paginate");
           findings = comments.filter((c) => /\bP[0-2] Badge\b|^\s*\**P[0-2]\b/m.test(c.body || "")).length;
         }
-        pr.codex = { sha: codex.commit_id, onHead: codex.commit_id === pr.headRefOid, verdict, findings, url: codex.html_url };
+        pr.codex = { sha: codex.commit_id, onHead: codex.commit_id === pr.headRefOid, verdict, findings, url: codex.html_url, at: codex.submitted_at };
+      }
+      // Codex in GitHub answers a clean review with a PR comment, not a review:
+      // "Didn't find any major issues" and "Reviewed commit: `<sha>`".
+      const comments = gh("api", `repos/${repo.nameWithOwner}/issues/${pr.number}/comments`, "--paginate");
+      const clean = comments.filter((c) => /codex/i.test(c.user?.login || "") && /didn.t find any major issues/i.test(c.body || "")).pop();
+      const cleanSha = clean && (clean.body.match(/Reviewed commit:\**\s*`([0-9a-f]{7,40})`/i) || [])[1];
+      if (cleanSha && (!pr.codex || clean.created_at > pr.codex.at)) {
+        pr.codex = { sha: cleanSha, onHead: pr.headRefOid.startsWith(cleanSha), verdict: "favorable", findings: 0, url: clean.html_url, at: clean.created_at };
       }
     } catch { /* review lookup is best effort */ }
     const checks = pr.statusCheckRollup || [];
