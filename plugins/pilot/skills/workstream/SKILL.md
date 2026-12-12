@@ -31,7 +31,7 @@ You work only in your worktree, on your branches, and report to the pilot. In th
 4. **Verify** — `/pilot:verify #n`.
 5. **Deliver** — `/pilot:deliver #n`: the PR.
 6. **Codex review** — `/pilot:fix-review <PR>` until favorable on your latest SHA.
-   Every refusal along the way (a P0–P2 finding you fixed, a mockup or deviation the owner rejected, a change the pilot sent back) gets one line in `docs/versions/vX.Y.Z/FEEDBACK.md` (format in `../../reference/method.md`), with your profile. It is how your role learns.
+   Every refusal along the way (a P0–P2 finding you fixed, a mockup or deviation the owner rejected, a change the pilot sent back) gets one line in the version's `FEEDBACK.md` in the main checkout, by the absolute path the pilot gave (next to `PILOT.md`; never a copy in your worktree; format in `../../reference/method.md`), with your profile. It is how your role learns.
 7. **Pre-merge report** to the pilot, then start the next ticket while the pilot merges. After a merge, update from the base.
 
 ## Rules

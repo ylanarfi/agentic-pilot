@@ -34,7 +34,7 @@ Workstreams **start without waiting for the owner**: the pilot launches them as 
 - **Version folder**: `docs/versions/vX.Y.Z/` in the main checkout: `PILOT.md` (dashboard), `DECISIONS.md` (owner queue), `workstreams/<L>-<name>.md` (each workstream's memory). Kept as an uncommitted working copy during the version and synced by a `docs` PR at milestones only (otherwise the reviewer keeps re-reading a dashboard that is always stale).
 - **Owner rules**: `docs/pilot/RULES.md`, standing rules the owner gave, each with its date and exact words.
 - **Agent profiles**: `docs/pilot/agents/<profile>.md`, one per role (UX/UI designer, video and 3D, CI and infrastructure, app developer, QA): the skills to load at start, what the role produces and never does, and the rules it learned. Base profiles in `../reference/agents/`.
-- **Feedback log**: `docs/versions/vX.Y.Z/FEEDBACK.md`, every refusal of the version, kept like `PILOT.md` as a working copy.
+- **Feedback log**: `docs/versions/vX.Y.Z/FEEDBACK.md` in the main checkout, next to `PILOT.md`: every refusal of the version, kept like `PILOT.md` as a working copy. Sessions in a worktree write to it by its absolute path (the pilot gives it at launch), never to a copy in their own worktree.
 - **GitHub**: milestone `vX.Y.Z` = the version; one issue = one PR.
 - **Docs tool** (Notion, Docs, wiki): optional, updated on the triggers `AGENTS.md` defines.
 

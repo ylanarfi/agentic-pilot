@@ -23,7 +23,7 @@ A linked session `X.Y.Z · Acceptance`, with the `qa` profile (load it and list 
 - **Production-like pass** (mandatory before any beta build): signed build, real services (analytics, payments in sandbox, server), **no overrides**, a recorded end-to-end journey (fresh install, sandbox purchase, the headline feature from a cold start), and the gesture list per feature (keyboard, photo, mic, large text, screen reader). Check every feature flag of the version exists in the flag service with the planned state.
 - **Manual cases** for the owner (sandbox payment, real device, notifications, wearables): a short list, each with what they should see; ideally a checklist page they can tick from their phone.
 - **Real beginners**: when the version changes the experience, two or three people from the target audience try the build; note where they hesitate.
-- **Failure**: one `bug` issue per case (milestone of the version) with its severity, and one line in `FEEDBACK.md` with the profile of the workstream that built it; fixed by a workstream (PR, Codex, merge); a fix is merged only after the case is replayed on the PR's SHA in a real build; new candidate SHA; redo what was touched.
+- **Failure**: one `bug` issue per case (milestone of the version) with its severity, and one line in the version's `FEEDBACK.md` in the main checkout (absolute path from the pilot) with the profile of the workstream that built it; fixed by a workstream (PR, Codex, merge); a fix is merged only after the case is replayed on the PR's SHA in a real build; new candidate SHA; redo what was touched.
 
 ## 3. Pre-build check (to the owner, by the pilot)
 
