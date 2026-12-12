@@ -53,7 +53,14 @@ for (const file of files.filter((f) => f.endsWith("/SKILL.md"))) {
     fail(file, "missing YAML frontmatter");
     continue;
   }
-  const field = (key) => fm[1].match(new RegExp(`^${key}:\\s*(.+)$`, "m"))?.[1].trim();
+  // Plain or quoted YAML scalar on one line, without a trailing comment.
+  const field = (key) => {
+    const raw = fm[1].match(new RegExp(`^${key}:[ \\t]*(.*)$`, "m"))?.[1].trim();
+    if (!raw) return undefined;
+    const quoted = raw.match(/^(["'])(.*)\1(?:\s+#.*)?$/);
+    if (quoted) return quoted[1] === '"' ? JSON.parse(`"${quoted[2]}"`) : quoted[2].replace(/''/g, "'");
+    return raw.replace(/\s+#.*$/, "").trim() || undefined;
+  };
   const folder = dirname(file).split("/").pop();
   if (field("name") !== folder) fail(file, `name "${field("name")}" should be "${folder}"`);
   if (!field("description")) fail(file, "missing description");
