@@ -107,7 +107,8 @@ function collect(version, { pilot, decisions } = {}) {
     for (const n of names) { const p = join(versionDir, n); if (existsSync(p)) return readFileSync(p, "utf8"); }
     return "";
   };
-  const decisionFiles = existsSync(versionDir) ? readdirSync(versionDir).filter((f) => /^DECISIONS(-[\w-]+)?\.md$/i.test(f)).sort() : [];
+  const decisionFiles = existsSync(versionDir) ? readdirSync(versionDir).filter((f) => /^DECISIONS-[\w-]+\.md$/i.test(f)).sort() : [];
+  decisionFiles.unshift("DECISIONS.md"); // the canonical inbox wins over owner-specific files
   return {
     version, repo, generatedAt: new Date().toISOString(), releaseBranch: releaseBranch(version),
     issues, prs, pilot: read(["PILOT.md", "PILOTE.md"], pilot), decisions: read(decisionFiles, decisions),
