@@ -29,13 +29,15 @@ Options: `--site <dir>` (one page per open milestone, for a static host, as the 
 
 | Block | Source |
 |---|---|
-| Progress ring, counters | issues and PRs of the milestone `vX.Y.Z` |
+| Progress ring, counters | issues and PRs of the milestone `vX.Y.Z`; an issue counts as done when it is closed **or** when a merged PR into `release/X.Y.Z` closes it ("Closes #N", "Fixes #N", "Corrige #N"…), since GitHub only closes issues when a PR lands on the default branch |
 | Waiting for you | `## Current` of `DECISIONS.md`, else `## Waiting for the owner` of `PILOT.md` |
 | Workstream cards | the `## Workstreams` table of `PILOT.md` (columns L, Title, Issues, State, PR, Codex) |
-| Pull requests | `gh pr list --search milestone:vX.Y.Z`: Codex verdict (the latest review by or mentioning Codex, flagged "stale SHA" when it is not on the head; findings are the `P0`–`P2` items of the review, or its P0–P2 inline comments for Codex in GitHub), checks, size |
+| Pull requests | `gh pr list --search milestone:vX.Y.Z`, plus every PR based on `release/X.Y.Z` (set `PILOT_RELEASE_BRANCH_PREFIX` if release branches are named otherwise): Codex verdict (the latest review by or mentioning Codex, flagged "stale SHA" when it is not on the head; findings are the `P0`–`P2` items of the review, or its P0–P2 inline comments for Codex in GitHub), checks, size |
 | Recent log | the last eight lines of `## Log` in `PILOT.md` |
 
-French headings (`Chantiers`, `En cours`, `Journal`, `En attente`) are read too.
+French headings (`Chantiers`, `En cours`, `Journal`, `En attente`) and French file names (`PILOTE.md`, `DECISIONS-<owner>.md`) are read too.
+
+It is a snapshot: the page does not refresh by itself. Locally, regenerate it at every state change; for a page that refreshes on its own, use the web version below.
 
 ## Show it to the owner
 

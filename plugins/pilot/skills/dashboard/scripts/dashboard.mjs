@@ -7,7 +7,7 @@
 //   node dashboard.mjs X.Y.Z [--out file.html] [--pilot PILOT.md] [--decisions DECISIONS.md]
 //   node dashboard.mjs --site <dir>    one page per open milestone vX.Y.Z, for a static host
 import { execFileSync } from "node:child_process";
-import { existsSync, readFileSync, writeFileSync, mkdirSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync, writeFileSync, mkdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -26,6 +26,14 @@ const repo = gh("repo", "view", "--json", "nameWithOwner,url");
 const here = dirname(fileURLToPath(import.meta.url));
 const template = readFileSync(join(here, "dashboard.template.html"), "utf8");
 const semver = (v) => v.split(/[.-]/).slice(0, 3).map(Number);
+const releaseBranch = (v) => process.env.PILOT_RELEASE_BRANCH_PREFIX ? `${process.env.PILOT_RELEASE_BRANCH_PREFIX}${v}` : `release/${v}`;
+// Issue numbers a PR text closes: "Closes #12", "fixes #3, #4", "Résout #7", "(#12)" in a title.
+const closingRefs = (text) => {
+  const out = new Set();
+  for (const m of text.matchAll(/\b(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?|r[ée]sou[dt]|ferme|corrige)\b:?\s+((?:#\d+[\s,;et&and]*)+)/gi))
+    for (const n of m[1].matchAll(/#(\d+)/g)) out.add(Number(n[1]));
+  return out;
+};
 const bySemver = (a, b) => { const x = semver(a), y = semver(b); return x[0] - y[0] || x[1] - y[1] || x[2] - y[2]; };
 
 function collect(version, { pilot, decisions } = {}) {
@@ -33,8 +41,14 @@ function collect(version, { pilot, decisions } = {}) {
   const versionDir = join(root, "docs", "versions", milestone);
   const issues = gh("issue", "list", "--milestone", milestone, "--state", "all", "--limit", "500",
     "--json", "number,title,state,labels,url,createdAt,closedAt");
-  const prs = gh("pr", "list", "--state", "all", "--limit", "200", "--search", `milestone:${milestone}`,
-    "--json", "number,title,state,url,headRefOid,headRefName,baseRefName,mergedAt,isDraft,statusCheckRollup,additions,deletions");
+  const prFields = "number,title,body,state,url,headRefOid,headRefName,baseRefName,mergedAt,isDraft,statusCheckRollup,additions,deletions";
+  // PRs of the version: those in the milestone, plus every PR based on the release
+  // branch (release/X.Y.Z), which often carry no milestone.
+  const prs = [];
+  for (const search of [`milestone:${milestone}`, `base:${releaseBranch(version)}`]) {
+    for (const pr of gh("pr", "list", "--state", "all", "--limit", "200", "--search", search, "--json", prFields))
+      if (!prs.some((p) => p.number === pr.number)) prs.push(pr);
+  }
 
   // Latest review that looks like a Codex review, and whether it is on the head SHA.
   for (const pr of prs) {
@@ -72,10 +86,31 @@ function collect(version, { pilot, decisions } = {}) {
     delete pr.statusCheckRollup;
   }
 
-  const read = (f, override) => { const p = override || join(versionDir, f); return existsSync(p) ? readFileSync(p, "utf8") : ""; };
+  // An issue is delivered when it is closed, or when a merged PR into the release branch
+  // closes it ("Closes #N", "Fixes #N", "Resolves #N"). GitHub only closes issues when the
+  // PR lands on the default branch, so release-branch work would otherwise stay "Todo"
+  // until the release is merged back into main.
+  const deliveredBy = new Map();
+  for (const pr of prs) {
+    if (pr.state !== "MERGED" || pr.baseRefName !== releaseBranch(version)) continue;
+    for (const n of closingRefs(`${pr.title}\n${pr.body || ""}`)) if (!deliveredBy.has(n)) deliveredBy.set(n, { pr: pr.number, at: pr.mergedAt });
+  }
+  for (const i of issues) {
+    const by = deliveredBy.get(i.number);
+    if (i.state === "OPEN" && by) i.deliveredIn = by;
+  }
+  for (const pr of prs) delete pr.body;
+
+  // The working copies may be named in English or in French (PILOTE.md, DECISIONS-<owner>.md).
+  const read = (names, override) => {
+    if (override) return existsSync(override) ? readFileSync(override, "utf8") : "";
+    for (const n of names) { const p = join(versionDir, n); if (existsSync(p)) return readFileSync(p, "utf8"); }
+    return "";
+  };
+  const decisionFiles = existsSync(versionDir) ? readdirSync(versionDir).filter((f) => /^DECISIONS(-[\w-]+)?\.md$/i.test(f)).sort() : [];
   return {
-    version, repo, generatedAt: new Date().toISOString(),
-    issues, prs, pilot: read("PILOT.md", pilot), decisions: read("DECISIONS.md", decisions),
+    version, repo, generatedAt: new Date().toISOString(), releaseBranch: releaseBranch(version),
+    issues, prs, pilot: read(["PILOT.md", "PILOTE.md"], pilot), decisions: read(decisionFiles, decisions),
   };
 }
 

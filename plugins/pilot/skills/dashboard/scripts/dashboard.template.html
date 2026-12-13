@@ -166,7 +166,7 @@
     </div>
 
     <div class="card">
-      <header><h2>Workstreams</h2><span class="n" id="wsCount"></span><span class="right">issues closed</span></header>
+      <header><h2>Workstreams</h2><span class="n" id="wsCount"></span><span class="right">issues done</span></header>
       <div id="workstreams"></div>
     </div>
 
@@ -192,7 +192,7 @@
       <div class="kpis" id="kpis"></div>
     </div>
     <div class="card">
-      <header><h2>Activity</h2><span class="right">from PILOT.md</span></header>
+      <header><h2>Activity</h2><span class="right">from the pilot file</span></header>
       <ul class="feed" id="log"></ul>
     </div>
   </aside>
@@ -272,21 +272,26 @@ if (!d.version) {
   document.querySelectorAll(".card").forEach((c) => c.remove());
 } else {
   const byNum = new Map(d.issues.map((i) => [i.number, i]));
-  const closed = d.issues.filter((i) => i.state === "CLOSED");
+  // Done = closed, or delivered by a merged PR into the release branch (closes only on main).
+  const isDone = (i) => i.state === "CLOSED" || !!i.deliveredIn;
+  const closed = d.issues.filter(isDone);
+  const deliveredOpen = d.issues.filter((i) => i.state === "OPEN" && i.deliveredIn);
   const pct = d.issues.length ? Math.round((closed.length / d.issues.length) * 100) : 0;
   const isReady = (p) => p.codex && p.codex.onHead && p.codex.verdict === "favorable" && p.checks.failed === 0 && p.checks.pending === 0;
   const openPRs = d.prs.filter((p) => p.state === "OPEN");
-  const waiting = section(d.decisions, "(Current|En cours)") || section(d.pilot, "(Waiting for the owner|En attente)");
+  const waitingDecisions = section(d.decisions, "(Current|En cours)");
+  const waiting = waitingDecisions || section(d.pilot, "(Waiting for the owner|En attente)");
   const ws = table(section(d.pilot, "(Workstreams|Chantiers)"));
 
   // Issues in progress: open issues of a workstream that already has a PR.
   const started = new Set();
-  for (const r of ws) if (pick(r, "pr").trim() && !/^[—-]$/.test(pick(r, "pr").trim())) for (const n of refs(pick(r, "issues"))) if (byNum.get(n)?.state === "OPEN") started.add(n);
-  for (const p of openPRs) for (const n of refs(p.title)) if (byNum.get(n)?.state === "OPEN") started.add(n);
+  for (const r of ws) if (pick(r, "pr").trim() && !/^[—-]$/.test(pick(r, "pr").trim())) for (const n of refs(pick(r, "issues"))) if (byNum.get(n) && !isDone(byNum.get(n))) started.add(n);
+  for (const p of openPRs) for (const n of refs(p.title)) if (byNum.get(n) && !isDone(byNum.get(n))) started.add(n);
 
   // Header
   $("title").textContent = `v${d.version}`;
   $("lede").textContent = versionTitle || "Version in progress";
+  if (deliveredOpen.length) $("lede").textContent += ` · ${deliveredOpen.length} issue${deliveredOpen.length > 1 ? "s" : ""} delivered in ${d.releaseBranch}, closed when it merges into the default branch`;
   const status = pct === 100 && d.issues.length ? ["Complete", "ok"] : waiting ? ["Needs you", "warn"] : ["On track", "ok"];
   $("props").append(
     el("span", { class: "prop chip" }, dot(status[1]), status[0]),
@@ -295,16 +300,16 @@ if (!d.version) {
     el("span", { class: "prop" }, el("span", { class: "k", textContent: "Updated" }), new Date(d.generatedAt).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })));
 
   // Waiting for you
-  if (waiting) $("update").append(el("div", { class: "update needs" }, el("div", { class: "meta" }, badge("Your call", "warn"), "from DECISIONS.md"), el("pre", { textContent: waiting })));
+  if (waiting) $("update").append(el("div", { class: "update needs" }, el("div", { class: "meta" }, badge("Your call", "warn"), waitingDecisions ? "from the decisions file" : "from the pilot file"), el("pre", { textContent: waiting })));
   else $("update").append(el("div", { class: "update" }, el("div", { class: "meta" }, badge("Clear", "ok"), "Nothing waits for you.")));
   rise($("updateCard"));
 
   // Workstreams
   $("wsCount").textContent = ws.length || "";
-  if (!ws.length) $("workstreams").append(el("p", { class: "empty", textContent: "No workstream table in PILOT.md yet." }));
+  if (!ws.length) $("workstreams").append(el("p", { class: "empty", textContent: "No workstream table in PILOT.md (or PILOTE.md) yet." }));
   for (const r of ws) {
     const nums = refs(pick(r, "issues")).filter((n) => byNum.has(n));
-    const done = nums.filter((n) => byNum.get(n).state === "CLOSED").length;
+    const done = nums.filter((n) => isDone(byNum.get(n))).length;
     const p = nums.length ? Math.round((done / nums.length) * 100) : 0;
     const state = pick(r, "state", "état");
     const pr = refs(pick(r, "pr"))[0];
@@ -337,15 +342,15 @@ if (!d.version) {
   // Board
   $("issueCount").textContent = d.issues.length || "";
   const columns = [
-    ["Todo", "", d.issues.filter((i) => i.state === "OPEN" && !started.has(i.number))],
+    ["Todo", "", d.issues.filter((i) => !isDone(i) && !started.has(i.number))],
     ["In progress", "warn", d.issues.filter((i) => started.has(i.number))],
-    ["Done", "ok", [...closed].sort((a, b) => (b.closedAt || "").localeCompare(a.closedAt || ""))],
+    ["Done", "ok", [...closed].sort((a, b) => (b.closedAt || b.deliveredIn?.at || "").localeCompare(a.closedAt || a.deliveredIn?.at || ""))],
   ];
   for (const [name, t, list] of columns) {
     const col = el("div", { class: "col" }, el("h3", {}, dot(t || ""), name, el("span", { class: "n", textContent: list.length })));
     for (const i of list.slice(0, 8))
       col.append(rise(el("a", { class: "tile", href: i.url, target: "_blank", rel: "noopener" },
-        el("span", { class: "num", textContent: `#${i.number}` }), el("span", { class: "t", textContent: i.title }),
+        el("span", { class: "num", textContent: `#${i.number}` + (i.state === "OPEN" && i.deliveredIn ? `  · in ${d.releaseBranch} (#${i.deliveredIn.pr})` : "") }), el("span", { class: "t", textContent: i.title }),
         i.labels.length ? el("span", { class: "labels" }, ...i.labels.slice(0, 3).map((l) => badge(l.name))) : null), 15));
     if (list.length > 8) col.append(el("div", { class: "more", textContent: `and ${list.length - 8} more` }));
     $("board").append(col);
@@ -358,13 +363,13 @@ if (!d.version) {
     $("legend").append(el("div", {}, el("i", { style: `background:${color}` }), label, b));
     countUp(b, value);
   }
-  const times = d.issues.flatMap((i) => [i.createdAt, i.closedAt]).filter(Boolean).map((t) => +new Date(t));
+  const times = d.issues.flatMap((i) => [i.createdAt, i.closedAt, i.deliveredIn?.at]).filter(Boolean).map((t) => +new Date(t));
   if (times.length) {
     const t0 = Math.min(...times), t1 = Math.max(+new Date(d.generatedAt), t0 + 864e5);
     const W = 280, H = 120, top = 6, max = Math.max(1, d.issues.length);
     const x = (t) => ((t - t0) / (t1 - t0)) * W, y = (v) => top + (H - top) * (1 - v / max);
     const series = (key) => {
-      const ev = d.issues.map((i) => i[key]).filter(Boolean).map((t) => +new Date(t)).sort((a, b) => a - b);
+      const ev = d.issues.map((i) => i[key] || (key === "closedAt" && i.deliveredIn ? i.deliveredIn.at : null)).filter(Boolean).map((t) => +new Date(t)).sort((a, b) => a - b);
       let v = 0; const pts = [[0, y(0)]];
       for (const t of ev) { pts.push([x(t), y(v)]); v++; pts.push([x(t), y(v)]); }
       pts.push([W, y(v)]);
