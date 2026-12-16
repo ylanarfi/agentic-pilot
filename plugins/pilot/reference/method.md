@@ -49,7 +49,8 @@ Issue ─▶ Design gate ─▶ Scope (workstream file) ─▶ Code + tests ─�
 
 ```
 Review issues ─▶ Scope analysis ─▶ Workstreams (waves of ≤ 3) ─▶ all merged
-   ─▶ Acceptance (E2E + interactive QA on the candidate SHA) ─▶ pre-build check ─▶ build
+   ─▶ content freeze (the day before the build) ─▶ Acceptance (functional E2E + visual QA board on the candidate SHA)
+   ─▶ pre-build check ─▶ build
    ─▶ beta (TestFlight / Play internal / staging) ─▶ owner tests ─▶ pre-submit check
    ─▶ submit / deploy (owner's explicit OK) ─▶ release ritual ─▶ feedback → skills ─▶ frictions feed the next version
 ```
@@ -78,5 +79,7 @@ Each workstream works as a specialist, and each version makes the specialists be
 9. **Every workstream report** starts with `vX.Y.Z · workstream L · <title>` and ends with state, branch, SHA, PR, next step, then **"For the owner:"** (or "nothing").
 10. **Look before asking**: before any question, search the tickets, comments, docs and past decisions.
 11. **Visual validation only**: UX/UI is validated on a visual, animated preview, never on a text description.
+12. **Keep the announced time**: content freeze the day before the build (only fixes after it); a build time is announced only once every PR of the version is approved (favorable Codex review on the latest SHA, green CI), plus 1 h of margin; PRs are merged as soon as each is ready, never piled up for the end; every session is monitored (a check every 20 min, a relaunch after 20 min of silence, a remote session idle for ~60 min is stopped).
+13. **Each test layer has one job**: E2E proves journeys *work*, never how they look; a **visual QA board** of every screen of the candidate build, read by a second look, goes to the owner before any beta build; an interactive exploration tool (e.g. Argent) is only used for a bug that cannot be reproduced or a planned exploratory pass, then stopped.
 12. **Skills are proven, not assumed**: a workstream's first message lists the skills it loaded; a missing one is named with its fallback.
 13. **No refusal is lost**: every refusal from the owner, Codex or acceptance goes to `FEEDBACK.md`, and `/pilot:learn` turns it into a rule at the end of the version.

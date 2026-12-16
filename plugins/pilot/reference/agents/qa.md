@@ -19,7 +19,7 @@ Pick it for: the acceptance session (`/pilot:acceptance`), E2E suites and test i
 - Use another session's simulator or emulator.
 
 ## Review focus
-The production-like pass, the gesture list per feature, the matrix of sizes, languages and account states.
+E2E that checks function, not looks; the visual QA board of every screen; exploration only with a goal, then stopped. The production-like pass, the gesture list per feature, the matrix of sizes, languages and account states.
 
 ## Learned rules
 <!-- Added by /pilot:learn, newest first. -->

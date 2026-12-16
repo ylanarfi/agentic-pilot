@@ -13,6 +13,8 @@ Every rule here comes from a real incident while shipping production mobile apps
 - **Missing mockup**: request it, don't invent it, don't hide the element by default. Exception: a few words of copy the owner already dictated can be changed directly.
 - **Workstreams waiting for a "go"** stall the whole version for hours. The pilot launches them on its own once the scope is analysed; only product questions wait for the owner, and the workstream moves on to other tickets meanwhile.
 
+- **The announced time slipped four times in one day.** Causes: a time given before reviews were done (each reviewer pass adds 30 to 60 min), every PR merged at the end (each merge put the others in conflict), sessions that stopped with nobody relaunching them, no margin for an outside surprise (a framework update). **Rule**: content freeze the day before the build, a time only once every PR is approved plus 1 h, merges as soon as each PR is ready, sessions checked every 20 min.
+
 ## Shared machine
 
 - **Simulators and emulators**: several workstreams run at once. Before starting an Android emulator, check `adb devices` and take a free port. Stop only the process you started (its PID), never `adb -s emulator-<port> emu kill`. Always name the device explicitly in E2E and QA tools; never use another workstream's device.
@@ -41,6 +43,7 @@ Every rule here comes from a real incident while shipping production mobile apps
 
 ## Acceptance
 
+- **Every PR green, the app still broken**: the owner opened a beta and found old placeholder art, pixelated cut-outs, an incoherent progress bar and overlapping text. Each PR had only checked its own screens, and E2E vision assertions were slow and flaky without catching any of it. **Rule**: E2E checks function only; a visual QA board of every screen of the candidate build, read by a second look, goes to the owner before any beta build.
 - **Feature flags never created**: a beta build reached the owner without its headline feature because the version's flags did not exist in the flag service (fallback `false`). E2E forced the flags and could not see it. Before the pre-build check, list the version's flag keys and verify each exists in the flag service with the planned state for testers, evaluated for an anonymous user if onboarding runs before identification.
 - **"Forced" acceptance hides real bugs**: E2E 18/18 and QA green, yet the owner found four bugs in twenty minutes of beta (flag race at launch, field hidden by the keyboard with a photo attached, missing mic, paid user refused as free because of a purchase-SDK race). Cause: acceptance forced flags and plan, ran without real analytics, payments or server, and checked screens rather than gestures. **Rule**: before any beta build, one production-like pass: signed build, real services (payments in sandbox), no overrides, an end-to-end journey recorded on video (fresh install, sandbox purchase, the headline feature from a cold start) and a gesture list per feature (keyboard, photo, mic, large text, screen reader). Overrides are for exploring, never for proof.
 - **A bug fix found in acceptance** is merged only after acceptance replays the case on the PR's SHA in a real build, on top of Codex and CI: a "fixed" paywall that unit tests passed still did not show on device.

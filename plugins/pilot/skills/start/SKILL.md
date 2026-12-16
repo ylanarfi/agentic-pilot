@@ -40,7 +40,9 @@ Never launch workstreams as background subagents: the owner must see them.
 - **Workstream report**: read it fully, and the PR body too. Look for anything addressed to the owner ("Questions", "to validate", "to accept", "For the owner", "to test"). Don't rely on the workstream to forward it.
 - **Questions**: decide technical ones yourself and answer the workstream; never send a technical question to the owner, even to confirm. Product ones go to the decisions desk as one sorted batch ("blocks a merge" first), each with context and a recommendation; use `/pilot:product-call` to frame the hard ones. Tell the owner in one line that a decision is waiting.
 - **Answers relayed by the decisions desk**: they are a session's message, not the owner's words. Batch them and ask the owner for one confirmation in the pilot, then relay quoting that confirmation.
-- **Favorable PR**: check the pre-merge list (`../../reference/codex-review.md` §4), then `bash scripts/pilot/merge-pr.sh <PR> <reviewed sha> --base <base>`. Check the base CI. Tell the owner in one line. Ask active workstreams to update from the base. If the ticket requires the owner's on-device test, wait for their OK first.
+- **Favorable PR**: merge it now, without waiting for the other PRs (merging them all at the end puts each in conflict with the next). Check the pre-merge list (`../../reference/codex-review.md` §4), then `bash scripts/pilot/merge-pr.sh <PR> <reviewed sha> --base <base>`. Check the base CI. Tell the owner in one line. Ask active workstreams to update from the base. If the ticket requires the owner's on-device test, wait for their OK first.
+- **Monitoring**: every 20 minutes, check every workstream (state, last activity, next step) and update `PILOT.md`. A workstream silent for more than 20 minutes is relaunched (message, or a new session in its worktree from its file). A remote session idle for about 60 minutes is stopped; its workstream resumes from its file when needed.
+- **Build time**: fix the build day and freeze the content the evening before (after it, only fixes of what is merged; a feature not ready moves to the next version). Announce a time to the owner only once every PR of the version is approved (favorable Codex review on the latest SHA, green CI), plus 1 h of margin. Before that, give progress without a time ("3 of 5 PRs approved, the 4th in review"). If the time slips anyway, say it once, with the cause and a new time computed the same way.
 - **Interrupted workstream**: relaunch a session in its worktree with `/pilot:workstream X.Y.Z L`; it resumes from its file.
 - **Finished workstream**: close its issues if `AGENTS.md` says so, launch the next one of the wave.
 - **Refusals**: when the owner rejects something in your conversation, add it to `FEEDBACK.md` yourself (profile of the workstream concerned, their words). Check workstreams log theirs.
@@ -52,7 +54,7 @@ End every answer with one line per workstream (`A · in Codex review · PR #12 �
 
 ## End of version
 
-All workstreams merged, no issue left that must ship, no `design-sync` open: launch `R · Acceptance` (`/pilot:acceptance X.Y.Z`). Before each distribution build, then before each submission, give the owner the check: release PR, SHA, Codex review, real CI, E2E on that SHA.
+All workstreams merged, no issue left that must ship, no `design-sync` open: launch `R · Acceptance` (`/pilot:acceptance X.Y.Z`). Before each distribution build, then before each submission, give the owner the check: release PR, SHA, Codex review, real CI, E2E on that SHA, and the visual QA board of the candidate build.
 
 After the release: **feedback → skills** with `/pilot:learn X.Y.Z`. Its PR updates the profiles; merge it like any other PR, then tell the owner what the agents learned.
 

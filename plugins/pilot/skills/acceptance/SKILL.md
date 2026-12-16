@@ -10,6 +10,7 @@ A linked session `X.Y.Z · Acceptance`, with the `qa` profile (load it and list 
 
 ## 1. Freeze the candidate
 
+- **Content freeze the day before the build**: from then on, only fixes enter. Anything not merged moves to the next version.
 - Base up to date, every PR of the version merged, no `design-sync` open.
 - Version bump in the files the build actually reads, in a small PR reviewed by Codex.
 - **Candidate SHA** = the commit that will be built. Record it in `PILOT.md`.
@@ -18,8 +19,9 @@ A linked session `X.Y.Z · Acceptance`, with the `qa` profile (load it and list 
 ## 2. Test the candidate SHA
 
 - **Cases**: a fixed-format list `e2e/acceptance/vX.Y.Z.md` (id, case, platform, mode Auto/QA/Manual, severity if failing). Each workstream adds its cases in the PR that makes them testable.
-- **E2E (Auto)**: clean tree, release build of the candidate SHA, every journey of the version plus regression. A run on another SHA or a dirty tree is not evidence.
-- **Interactive QA**: what E2E sees badly — motion and smoothness, internal states, the matrix sizes × languages × account states (free, trial, paid, expired) × reduced motion, every platform. Captures as evidence. Stop only your own devices at the end.
+- **E2E (Auto)**: clean tree, release build of the candidate SHA, every journey of the version plus regression. A run on another SHA or a dirty tree is not evidence. E2E proves the journey **works** (right screen reached, action has its effect, expected state shown); it never judges appearance. Stable selectors first; a vision step only to confirm which screen is shown. One short journey per feature rather than one long test.
+- **Visual QA board** (mandatory before any beta build): one capture of every screen of the candidate build, in journey order (full onboarding, every tab, the headline flow end to end, settings, empty/offline states, paywall), on a standard and a small device, in the source language and one long language. A **second look** (the reviewer in image mode, or the pilot) checks it against the mockups with a list: clipped or overlapping text, old or placeholder assets, inconsistent progress indicators, wrong backgrounds, artifacts on characters. The board is published and sent to the owner **before** the beta build; each defect is fixed or explicitly deferred by the owner with an issue. Each PR only looks at its own screens: the board is the only place the whole app is seen.
+- **Exploration** (e.g. Argent): only for a bug E2E or unit tests cannot reproduce, or an exploratory pass the pilot plans on one journey (e.g. onboarding, motion smoothness). Write its goal first; at the end, note findings, file issues, stop the tool and your own devices. Never leave it running between tasks, never use it as routine verification.
 - **Production-like pass** (mandatory before any beta build): signed build, real services (analytics, payments in sandbox, server), **no overrides**, a recorded end-to-end journey (fresh install, sandbox purchase, the headline feature from a cold start), and the gesture list per feature (keyboard, photo, mic, large text, screen reader). Check every feature flag of the version exists in the flag service with the planned state.
 - **Manual cases** for the owner (sandbox payment, real device, notifications, wearables): a short list, each with what they should see; ideally a checklist page they can tick from their phone.
 - **Real beginners**: when the version changes the experience, two or three people from the target audience try the build; note where they hesitate.
@@ -27,7 +29,7 @@ A linked session `X.Y.Z · Acceptance`, with the `qa` profile (load it and list 
 
 ## 3. Pre-build check (to the owner, by the pilot)
 
-Release PR, candidate SHA, Codex review and its SHA, real CI (`gh pr checks`), E2E on that SHA, QA pass, production-like pass, open bugs. If anything is missing, say it **before** the command. Then build with the `PROJECT.md` command; never auto-submit from a build.
+Release PR, candidate SHA, Codex review and its SHA, real CI (`gh pr checks`), E2E on that SHA, visual QA board (sent to the owner), production-like pass, open bugs. If anything is missing, say it **before** the command. Then build with the `PROJECT.md` command; never auto-submit from a build.
 
 ## 4. Beta
 
