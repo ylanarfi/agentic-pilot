@@ -81,6 +81,7 @@ Le pilote choisit un profil ─▶ le chantier charge ses skills ─▶ son prem
 | `/pilot:acceptance X.Y.Z` | recette, build, bêta, soumission, publication |
 | `/pilot:learn X.Y.Z` | transformer les refus de la version en règles dans les profils d'agents (fin de version) |
 | `/pilot:dashboard X.Y.Z` | générer le tableau de bord animé de la version depuis GitHub, ou le publier sur GitHub Pages |
+| `/pilot:disk-cleanup` | vérifier l'espace disque et retirer ce qui est régénérable et inutilisé, par le modèle le moins cher |
 | `/pilot:catch-up` | se remettre à jour dans un dépôt |
 
 ## Prérequis
