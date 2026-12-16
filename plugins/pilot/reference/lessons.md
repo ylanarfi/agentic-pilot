@@ -36,6 +36,7 @@ Every rule here comes from a real incident while shipping production mobile apps
 - **Codex on a stale worktree**: "this function disappeared" is often false. Check on the reviewed SHA (`git show <sha>:<file>`) before fixing anything.
 - **An old review does not cover later commits**: identify the reviewed SHA and what changed since.
 - **Big PRs cost many passes**: a 2,600-line PR needed nine Codex passes, with a P0 still found on the eighth. Split before opening.
+- **The loops cost more than the tests**: on one version, 39 % of the commits were merges of the base into PR branches (the base required up-to-date branches), each one a new CI run and a new Codex pass: 5.6 runs and about 4 passes per PR, for 8-minute test runs. Dropping the up-to-date rule, capping Codex at two passes with only P0/P1 blocking, and running CI jobs from the import graph cut the loops without removing a test (`cadence.md`).
 - **The simulator shows the branch the bundler serves**: after a merge, update the served branch before the owner looks, or they will report a regression.
 - **Red base after two green PRs**: each PR had green CI on its own head, but the base turned red when the second merged. `merge-pr.sh` checks the PR head, not the result on the updated base. After each merge, check the base CI before merging the next one, or require PRs to merge the updated base first.
 

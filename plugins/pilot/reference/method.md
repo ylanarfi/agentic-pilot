@@ -70,7 +70,7 @@ Each workstream works as a specialist, and each version makes the specialists be
 1. **Linked sessions, never hidden agents** for workstreams, each started with a role profile. The owner follows everything in the sidebar. Subagents are for wide reads inside a session.
 2. **One topic per session.** An idea outside the version becomes an issue in another milestone.
 3. **At most three code workstreams at once**, on separate files. The pilot plans dependencies and merge order.
-4. **One PR per ticket**, reviewable in one pass (under ~800 changed lines excluding tests). Bigger tickets are split.
+4. **One PR per ticket**, reviewable in one pass (under ~400 changed lines of code excluding tests and assets). Bigger tickets are split. No "branch must be up to date" rule: merge the base into a PR only on a conflict. Codex: P0/P1 block, two passes at most. Where the time goes and how to cut it: `cadence.md`.
 5. **Design gate**: nothing visible is coded without a mockup linked at the top of the ticket. A missing mockup is requested, never invented, never hidden by default.
 6. **Merge** only by the pilot, with `merge-pr.sh`, on the SHA Codex reviewed favorably, CI green, deviations accepted, questions answered.
 7. **Nothing irreversible without the owner**: store submission, publishing, production data, flags or remote config, tags and releases, developer-portal changes.

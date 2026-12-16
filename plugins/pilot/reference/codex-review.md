@@ -31,11 +31,11 @@ Re-run typecheck, lint, tests and the affected E2E, push (never force), comment 
 
 **Known false positives**: "a committed function disappeared" usually comes from a stale Codex worktree. Check on the reviewed SHA (`git show <sha>:<file>`) before changing anything.
 
-More than four passes on one PR: stop and summarise to the pilot. If every pass finds a new area, the PR is too big: split it. If findings circle around state (callbacks, queues, caches), write the state machine in the PR (states × events → next state, effect, test) with its invariants, and ask Codex to check the code against that table. For unknown states, one rule: when in doubt, do nothing (unless the action cannot create a duplicate).
+**Two passes at most** (`cadence.md`). The second pass reads only the diff since the reviewed SHA and blocks only on a P0 or P1 the fixes introduced or left open. After two passes, stop and summarise to the pilot, who merges or splits the PR. If every pass finds a new area, the PR is too big: split it. If findings circle around state (callbacks, queues, caches), write the state machine in the PR (states × events → next state, effect, test) with its invariants, and ask Codex to check the code against that table. For unknown states, one rule: when in doubt, do nothing (unless the action cannot create a duplicate).
 
 ## 4. Pre-merge check (to the pilot, in one message)
 
-Only when Codex is **favorable on the latest SHA with no open P0, P1 or P2**:
+Only when Codex is **favorable on the latest SHA with no open P0 or P1** (a P2 still open at the second pass is a linked follow-up issue):
 - PR link and final SHA (40 characters);
 - link to the favorable review on that SHA;
 - CI: `gh pr checks <PR>` all green on that SHA;
@@ -57,7 +57,7 @@ The script refuses if the PR is not open, does not target the expected base, its
 
 - **P0**: security or privacy flaw, data loss, crash, wrong payment or subscription, production at risk.
 - **P1**: behaviour contradicts decisions, spec or mockups; regression; important case untested.
-- **P2**: must fix before merge: hard-coded strings or styles, missing translation, accessibility, layout tied to device model, missing test ID on an E2E journey, avoidable debt.
+- **P2**: fixed in the PR when it takes under 15 minutes, otherwise a linked follow-up issue: hard-coded strings or styles, missing translation, accessibility, layout tied to device model, missing test ID on an E2E journey, avoidable debt.
 - **P3**: suggestion (readability, naming).
 
-Favorable = no open P0, P1 or P2 on the reviewed SHA.
+Favorable = no open P0 or P1 on the reviewed SHA. Updating the branch on the base without a conflict needs no new pass.
