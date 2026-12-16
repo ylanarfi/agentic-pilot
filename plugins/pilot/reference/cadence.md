@@ -56,4 +56,16 @@ What the first measurement showed (one mobile app, six days, 126 merged PRs): 39
 
 - Private repositories pay per minute past the included quota, and each job is rounded up to the minute: tiny jobs (classifiers, verdicts) cost a full minute each run.
 - Cut the number of runs first (§2), then the jobs per run (targeted CI).
-- To reach zero: a self-hosted runner on the team's always-on machine (free on private repositories). Install it after a release, never during a build, with one runner per machine and the machine-load rules of the project.
+- To reach zero: a self-hosted runner on the team's always-on machine (free on private repositories).
+
+### Self-hosted runner on the team's Mac
+
+1. **Download** the official runner (`actions-runner-osx-arm64-<version>.tar.gz` from github.com/actions/runner) with the owner's approval, and check its SHA-256 against the release notes.
+2. **One runner per repository**, in `~/actions-runners/<repo>`, with its own label (`<project>-ci`): `config.sh --unattended --url <repo> --token <registration token> --labels <project>-ci --work _work`, then `svc.sh install && svc.sh start`.
+3. **A clean PATH** in the runner's `.path` (`/opt/homebrew/bin:/opt/homebrew/sbin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin`): `config.sh` captures the PATH of the shell that ran it, temporary folders included.
+4. **Disk**: a job-completed hook (`ACTIONS_RUNNER_HOOK_JOB_COMPLETED` in the runner's `.env`) runs `git clean -ffdx` in the workspace: the checkout stays (incremental fetches), node_modules and builds go. Leave heavy folders no test reads out of the checkout (`filter: blob:none` and a non-cone `sparse-checkout`).
+5. **Switch with a repository variable**, never in the YAML: `runs-on: ${{ vars.CI_RUNNER || 'ubuntu-24.04' }}`. Setting the variable moves every job that reads it; deleting it falls back to GitHub in one command (`gh variable delete CI_RUNNER`). A pull request's run uses the PR's own workflow, so setting the variable before merging tests the switch on that PR only.
+6. **Keep on GitHub** what collides with the machine's own work: a job that starts the same local stack (Supabase in Docker on fixed ports), Android Gradle builds when the machine allows one at a time, `apt`.
+7. **The workspace is shared between jobs**: a job that checks out sparsely (a classifier, a verdict) does it in a folder of its own (`path:`), or the next job inherits its sparse tree.
+8. **Tests that read the host**: a test that worked on Ubuntu may see the Mac's real simulators, `xcrun` or CPU count. Make it hermetic (fake binaries on PATH) rather than skipping it. Cap parallel workers (`nproc` does not exist on macOS; `sysctl -n hw.ncpu`, then a ceiling) so builds and sessions keep the machine.
+9. **Load**: no new heavy run while the machine's load average is above the project's limit.
