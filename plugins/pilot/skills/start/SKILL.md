@@ -48,7 +48,7 @@ Never launch workstreams as background subagents: the owner must see them.
 - **Out-of-version request**: propose an issue in another milestone.
 - **Watch the sessions**: while the version is building, send a one-line status every 20 minutes (to the owner or the session that launched you). Relaunch a workstream that is offline or silent for more than 20 minutes (remote sessions are cut after about an hour of inactivity).
 - **Build discipline** (`../../reference/method.md`): content frozen the day before the build; a build time is announced only once every PR is favorable, plus one hour; a slip is announced at once with its cause and the new time.
-- **Dashboard**: update `PILOT.md` on every state change and regenerate the visual dashboard (`/pilot:dashboard X.Y.Z`) at milestones.
+- **Dashboard, almost in real time**: update `PILOT.md` on every state change and regenerate and republish the visual dashboard (`/pilot:dashboard X.Y.Z`) right after, and at least with every 20-minute status. It is what the owner watches: it must show what is in progress, what comes next, what is blocked and which decisions or approvals wait, with its update time visible.
 
 End every answer with one line per workstream (`A · in Codex review · PR #12 · 2 P2 to fix`) and the next action.
 

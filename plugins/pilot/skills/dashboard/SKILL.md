@@ -42,7 +42,8 @@ It is a snapshot: the page does not refresh by itself. Locally, regenerate it at
 ## Show it to the owner
 
 - Open it locally, or publish it as a private page (an Artifact in the Claude apps, a gist, the project's preview host) and give the link.
-- Regenerate it on every state change that matters to the owner: a merge, a decision waiting, a build, a submission. It is a snapshot, not live.
+- **Keep it current, almost in real time**: it is what the owner watches. The pilot regenerates and republishes it on every state change (a workstream starts, blocks or finishes, a PR opens, is reviewed or merges, a decision waits, a build, a submission) and at least every 20 minutes while the version is building. Its "Updated" time stays visible; a page older than 20 minutes during a build is a fault to fix, not a detail.
+- Before regenerating, make sure `PILOT.md` and `DECISIONS.md` say what is in progress, what is next, what is blocked and what waits for the owner: the page shows only what they say.
 - The dashboard is **not evidence**: before a merge, a build or a submission, check the PR, SHA, review and CI themselves (`../../reference/codex-review.md` §4).
 
 ## Privacy

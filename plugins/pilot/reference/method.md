@@ -62,6 +62,7 @@ Review issues ─▶ Scope analysis ─▶ Workstreams (waves of ≤ 3) ─▶ a
 3. **Merge as you go**: the pilot merges each PR as soon as it is favorable and green, never all of them at the end (late batch merges cause cascading conflicts).
 4. **Sessions are watched continuously**: the pilot sends a one-line status every 20 minutes while a version is building; the session that supervises another (the coordinator for the pilot, the pilot for its workstreams) relaunches it when it is offline or silent for more than 20 minutes. Remote sessions can be cut after about an hour of inactivity.
 5. **A slipping time is announced at once**, with the cause and the new time. Never kept until someone asks.
+6. **The dashboard is kept current, almost in real time**: it is what the owner watches. The pilot regenerates and republishes it at every state change and at least with every 20-minute status, so it always shows what is in progress, what comes next, what is blocked and which product decisions or approvals wait, with its update time clearly visible. A dashboard older than 20 minutes while the version is building is a fault.
 
 ## Tests: what each layer proves
 
@@ -96,4 +97,4 @@ Each workstream works as a specialist, and each version makes the specialists be
 11. **Visual validation only**: UX/UI is validated on a visual, animated preview, never on a text description.
 12. **Skills are proven, not assumed**: a workstream's first message lists the skills it loaded; a missing one is named with its fallback.
 13. **No refusal is lost**: every refusal from the owner, Codex or acceptance goes to `FEEDBACK.md`, and `/pilot:learn` turns it into a rule at the end of the version.
-14. **Build discipline**: content frozen the day before the build, build time announced only after every review is favorable (plus one hour), PRs merged as they are approved, a slip announced at once with its cause and new time.
+14. **Build discipline**: content frozen the day before the build, build time announced only after every review is favorable (plus one hour), PRs merged as they are approved, sessions watched every 20 minutes, a slip announced at once with its cause and new time, the dashboard kept current.
