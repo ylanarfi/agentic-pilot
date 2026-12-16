@@ -49,10 +49,26 @@ Issue ─▶ Design gate ─▶ Scope (workstream file) ─▶ Code + tests ─�
 
 ```
 Review issues ─▶ Scope analysis ─▶ Workstreams (waves of ≤ 3) ─▶ all merged
-   ─▶ Acceptance (E2E + interactive QA on the candidate SHA) ─▶ pre-build check ─▶ build
+   ─▶ content freeze (day before the build) ─▶ Acceptance (E2E + QA sheet + interactive QA on the candidate SHA)
+   ─▶ pre-build check ─▶ build time announced ─▶ build
    ─▶ beta (TestFlight / Play internal / staging) ─▶ owner tests ─▶ pre-submit check
    ─▶ submit / deploy (owner's explicit OK) ─▶ release ritual ─▶ feedback → skills ─▶ frictions feed the next version
 ```
+
+## Build discipline
+
+1. **Content freeze the day before the build.** After it, only fixes enter the candidate; anything new goes to the next version.
+2. **A build time is announced only once every PR of the build has a favorable Codex review**, plus one hour of margin. Never before.
+3. **Merge as you go**: the pilot merges each PR as soon as it is favorable and green, never all of them at the end (late batch merges cause cascading conflicts).
+4. **Sessions are watched continuously**: the pilot sends a one-line status every 20 minutes while a version is building; the session that supervises another (the coordinator for the pilot, the pilot for its workstreams) relaunches it when it is offline or silent for more than 20 minutes. Remote sessions can be cut after about an hour of inactivity.
+5. **A slipping time is announced at once**, with the cause and the new time. Never kept until someone asks.
+
+## Tests: what each layer proves
+
+- **E2E proves that it works**: navigation, state kept, nothing crashes. One test per fixed bug, so it cannot come back. E2E does not judge visuals.
+- **The QA sheet judges visuals**: before each build, a capture of every screen of the candidate SHA, reviewed by a second look (another session or Codex), sent to the owner before the beta (TestFlight, Play internal, staging).
+- **Agents write the scenarios**, never the owner.
+- **Exploration tools that drive the simulator like a user** (e.g. Argent) are **off by default**, because they load the machine. Turn one on only for a bug that cannot be reproduced otherwise, or for an exploratory "real user" pass (for example onboarding before a build), and stop it at the end of each pass.
 
 ## Agents that learn
 
@@ -80,3 +96,4 @@ Each workstream works as a specialist, and each version makes the specialists be
 11. **Visual validation only**: UX/UI is validated on a visual, animated preview, never on a text description.
 12. **Skills are proven, not assumed**: a workstream's first message lists the skills it loaded; a missing one is named with its fallback.
 13. **No refusal is lost**: every refusal from the owner, Codex or acceptance goes to `FEEDBACK.md`, and `/pilot:learn` turns it into a rule at the end of the version.
+14. **Build discipline**: content frozen the day before the build, build time announced only after every review is favorable (plus one hour), PRs merged as they are approved, a slip announced at once with its cause and new time.

@@ -30,6 +30,7 @@
 | Translations check | … |
 | E2E (build + run) | … |
 | E2E summary for a SHA | … |
+| QA sheet (every screen of a SHA) | … |
 | Preview / staging deploy | … |
 | Distribution build | … |
 | Submit / production deploy | … (only after the owner's explicit OK) |
@@ -38,6 +39,7 @@
 - Dedicated E2E simulator: …
 - Android emulator: …
 - Owner's devices: …
+- Simulator exploration tool: … (off by default; on for an unreproducible bug or an exploratory pass, stopped after)
 
 ## Services
 - Analytics: … · Payments: … · Database: … (production forbidden without the owner's OK) · Feature flags: …

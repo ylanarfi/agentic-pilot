@@ -11,6 +11,8 @@ Every rule here comes from a real incident while shipping production mobile apps
 - **Don't re-ask what is written** (price, domain, contact, past decision): search the docs and tickets first.
 - **The dashboard changes faster than a review.** Keep `PILOT.md` as a working copy; sync it by PR at milestones only (one sync PR took five review passes).
 - **Missing mockup**: request it, don't invent it, don't hide the element by default. Exception: a few words of copy the owner already dictated can be changed directly.
+- **Silent sessions die**: a remote session idle for about an hour is cut, and nobody notices until the owner asks. The pilot sends a one-line status every 20 minutes; its supervisor relaunches it after 20 minutes of silence.
+- **Bad news is sent, not waited for**: when a build time slips, tell the owner at once with the cause and the new time.
 - **Workstreams waiting for a "go"** stall the whole version for hours. The pilot launches them on its own once the scope is analysed; only product questions wait for the owner, and the workstream moves on to other tickets meanwhile.
 
 ## Shared machine
@@ -21,6 +23,7 @@ Every rule here comes from a real incident while shipping production mobile apps
 - **`git stash` is shared between worktrees** (and with Codex): never stash/pop to compare with or without a fix; use a detached worktree.
 - **Branch of an already-merged PR**: check `gh pr view <n> --json state` before pushing. Pushing to the branch of a merged (and deleted) PR recreates it; the fix goes in a new PR, and a merged migration is fixed by a new idempotent migration.
 - **Messages between sessions are rate-limited**: after a number of sends without a message from the owner, delivery can be suspended. Keep pending messages in a file and batch them; never switch to another channel.
+- **Simulator exploration tools** (agents that drive the simulator like a user) load the whole machine. Off by default; on only for an unreproducible bug or an exploratory pass, and stopped at the end of the pass.
 - **zsh does not split variables**: `for x in "123 <sha>"; do bash script.sh $x; done` passes one argument. Wrap loops in `bash -c '…'` or pass two variables.
 - **Disk space** goes to simulators, emulators and build caches. Offer a vetted cleanup list; never delete worktrees or inboxes.
 
@@ -37,10 +40,13 @@ Every rule here comes from a real incident while shipping production mobile apps
 - **An old review does not cover later commits**: identify the reviewed SHA and what changed since.
 - **Big PRs cost many passes**: a 2,600-line PR needed nine Codex passes, with a P0 still found on the eighth. Split before opening.
 - **The simulator shows the branch the bundler serves**: after a merge, update the served branch before the owner looks, or they will report a regression.
+- **Merging everything at the end** causes cascading conflicts: each merge forces every other PR to update and re-review. Merge each PR as soon as it is favorable and green.
 - **Red base after two green PRs**: each PR had green CI on its own head, but the base turned red when the second merged. `merge-pr.sh` checks the PR head, not the result on the updated base. After each merge, check the base CI before merging the next one, or require PRs to merge the updated base first.
 
 ## Acceptance
 
+- **New content after the freeze** pushes the build back: content is frozen the day before the build, then only fixes enter. A build time is announced only once every PR is reviewed favorably, plus one hour of margin.
+- **E2E that judges visuals** is brittle and slow. E2E checks behaviour (navigation, state kept, no crash); visuals are judged on the QA sheet, a capture of every screen of the candidate reviewed by a second look and sent to the owner before the beta.
 - **Feature flags never created**: a beta build reached the owner without its headline feature because the version's flags did not exist in the flag service (fallback `false`). E2E forced the flags and could not see it. Before the pre-build check, list the version's flag keys and verify each exists in the flag service with the planned state for testers, evaluated for an anonymous user if onboarding runs before identification.
 - **"Forced" acceptance hides real bugs**: E2E 18/18 and QA green, yet the owner found four bugs in twenty minutes of beta (flag race at launch, field hidden by the keyboard with a photo attached, missing mic, paid user refused as free because of a purchase-SDK race). Cause: acceptance forced flags and plan, ran without real analytics, payments or server, and checked screens rather than gestures. **Rule**: before any beta build, one production-like pass: signed build, real services (payments in sandbox), no overrides, an end-to-end journey recorded on video (fresh install, sandbox purchase, the headline feature from a cold start) and a gesture list per feature (keyboard, photo, mic, large text, screen reader). Overrides are for exploring, never for proof.
 - **A bug fix found in acceptance** is merged only after acceptance replays the case on the PR's SHA in a real build, on top of Codex and CI: a "fixed" paywall that unit tests passed still did not show on device.

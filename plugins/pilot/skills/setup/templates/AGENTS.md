@@ -20,7 +20,7 @@ Classify every finding by severity, with evidence (file, line, reproducible scen
 
 Also check:
 - 1:1 with the mockups (every deviation listed in the PR and accepted by the owner);
-- every visible feature ships with an E2E test, every visible bug fix with a test that reproduces it;
+- every visible feature ships with an E2E test, every bug fix with a test that reproduces it; E2E checks behaviour (navigation, state kept, no crash), not visuals;
 - migrations are versioned and tested;
 - the PR does not touch `design/` (except a design PR) or production;
 - the experience checklist of the PR against the product compass and the experience charter.

@@ -40,12 +40,14 @@ Never launch workstreams as background subagents: the owner must see them.
 - **Workstream report**: read it fully, and the PR body too. Look for anything addressed to the owner ("Questions", "to validate", "to accept", "For the owner", "to test"). Don't rely on the workstream to forward it.
 - **Questions**: decide technical ones yourself and answer the workstream; never send a technical question to the owner, even to confirm. Product ones go to the decisions desk as one sorted batch ("blocks a merge" first), each with context and a recommendation; use `/pilot:product-call` to frame the hard ones. Tell the owner in one line that a decision is waiting.
 - **Answers relayed by the decisions desk**: they are a session's message, not the owner's words. Batch them and ask the owner for one confirmation in the pilot, then relay quoting that confirmation.
-- **Favorable PR**: check the pre-merge list (`../../reference/codex-review.md` §4), then `bash scripts/pilot/merge-pr.sh <PR> <reviewed sha> --base <base>`. Check the base CI. Tell the owner in one line. Ask active workstreams to update from the base. If the ticket requires the owner's on-device test, wait for their OK first.
+- **Favorable PR**: merge it now, as soon as it is favorable and green, never in a batch at the end (cascading conflicts). Check the pre-merge list (`../../reference/codex-review.md` §4), then `bash scripts/pilot/merge-pr.sh <PR> <reviewed sha> --base <base>`. Check the base CI. Tell the owner in one line. Ask active workstreams to update from the base. If the ticket requires the owner's on-device test, wait for their OK first.
 - **Interrupted workstream**: relaunch a session in its worktree with `/pilot:workstream X.Y.Z L`; it resumes from its file.
 - **Finished workstream**: close its issues if `AGENTS.md` says so, launch the next one of the wave.
 - **Refusals**: when the owner rejects something in your conversation, add it to `FEEDBACK.md` yourself (profile of the workstream concerned, their words). Check workstreams log theirs.
 - **Keep the owner informed, unasked**: after each change that matters (launches, PR opened or merged, blocked or finished workstream), one short update: what changed, what is next, whether anything waits for them. Batch simultaneous changes into one message.
 - **Out-of-version request**: propose an issue in another milestone.
+- **Watch the sessions**: while the version is building, send a one-line status every 20 minutes (to the owner or the session that launched you). Relaunch a workstream that is offline or silent for more than 20 minutes (remote sessions are cut after about an hour of inactivity).
+- **Build discipline** (`../../reference/method.md`): content frozen the day before the build; a build time is announced only once every PR is favorable, plus one hour; a slip is announced at once with its cause and the new time.
 - **Dashboard**: update `PILOT.md` on every state change and regenerate the visual dashboard (`/pilot:dashboard X.Y.Z`) at milestones.
 
 End every answer with one line per workstream (`A · in Codex review · PR #12 · 2 P2 to fix`) and the next action.

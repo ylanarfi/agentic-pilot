@@ -27,7 +27,7 @@ Issues ─▶ Review issues ─▶ Workstreams (≤ 3 in parallel, one worktree 
             │
             └─ Decisions desk: one product question at a time, with a recommendation
                                 │
-Pilot merges (reviewed SHA, green CI) ─▶ Acceptance (E2E + QA + production-like pass)
+Pilot merges (reviewed SHA, green CI) ─▶ Acceptance (functional E2E + QA sheet + production-like pass)
    ─▶ build ─▶ beta ─▶ your OK ─▶ submit / deploy ─▶ frictions feed the next version
 ```
 
