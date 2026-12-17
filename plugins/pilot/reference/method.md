@@ -69,6 +69,7 @@ Throughout the cycle the pilot keeps the machine's disk under control with `/pil
 ## Tests: what each layer proves
 
 - **E2E proves that it works**: navigation, state kept, nothing crashes. One test per fixed bug, so it cannot come back. E2E does not judge visuals.
+- **Default E2E tool: [e2e](https://github.com/e2e-inc/e2e)** (open source, Apache-2.0), one TypeScript API for the web (Chromium, Firefox, WebKit through Playwright) and mobile (iOS simulators, Android emulators, devices). Write exact steps (locators and assertions, no model, no cost) first; use an agent step (`agent.act`) only where a locator is fragile, and commit its replay cache (`.e2e/cache`) so CI replays it without a model call. Agent assertions (`agent.assert`, `waitFor`, `extract`) call the model on every run: keep them out of the per-PR suite. A project that already runs another tool (Maestro, Detox, Playwright) keeps it; `PROJECT.md` names the tool.
 - **The QA sheet judges visuals**: before each build, a capture of every screen of the candidate SHA, reviewed by a second look (another session or Codex), sent to the owner before the beta (TestFlight, Play internal, staging).
 - **Agents write the scenarios**, never the owner.
 - **Exploration tools that drive the simulator like a user** (e.g. Argent) are **off by default**, because they load the machine. Turn one on only for a bug that cannot be reproduced otherwise, or for an exploratory "real user" pass (for example onboarding before a build), and stop it at the end of each pass.

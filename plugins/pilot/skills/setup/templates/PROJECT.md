@@ -28,6 +28,7 @@
 | Install | … |
 | Typecheck / lint / tests | … |
 | Translations check | … |
+| E2E tool | … (default: e2e, `npx e2e init` then `npx e2e run`; or Maestro, Detox, Playwright) |
 | E2E (build + run) | … |
 | E2E summary for a SHA | … |
 | QA sheet (every screen of a SHA) | … |
