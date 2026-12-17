@@ -41,6 +41,7 @@ You work only in your worktree, on your branches, and report to the pilot. In th
 - Nothing in production (database, flags, remote config, payments, stores): write the exact action in the PR for the owner.
 - Simulators and emulators: only yours, named explicitly.
 - Keep your file current at every step: it is your memory if you are relaunched.
+- While working, send the pilot a one-line status every 20 minutes, even between stops (`vX.Y.Z · workstream L · <what you are doing>`), so silence means something is wrong.
 - Technical choices are yours and the pilot's; never ask the owner about them.
 
 ## Report to the pilot (at every stop)

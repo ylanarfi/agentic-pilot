@@ -12,11 +12,15 @@ Pick it for: the acceptance session (`/pilot:acceptance`), E2E suites and test i
 ## Produces
 - Results on a named SHA and a named device, with captures or recordings.
 - One `bug` issue per failing case, with severity, steps, expected and actual, and the SHA.
+- Functional E2E (navigation, state kept, no crash), one test per fixed bug; the scenarios, so the owner never writes one.
+- The QA sheet before each build: every screen of the candidate SHA, reviewed by a second look, sent to the owner before the beta.
 
 ## Never does
 - Prove anything with overrides (forced flags, forced plan, mocked payments): overrides are for exploring.
 - Fix product code in the acceptance session: bugs go to a workstream.
 - Use another session's simulator or emulator.
+- Judge visuals in E2E: that is the QA sheet's job.
+- Leave a simulator exploration tool running: off by default, on only for an unreproducible bug or an exploratory pass, stopped at the end of it.
 
 ## Review focus
 The production-like pass, the gesture list per feature, the matrix of sizes, languages and account states.

@@ -27,7 +27,7 @@ Issues ─▶ Relecture des issues ─▶ Chantiers (≤ 3 en parallèle, un wor
             │
             └─ Bureau des décisions : une question produit à la fois, avec une recommandation
                                 │
-Le pilote fusionne (SHA relu, CI verte) ─▶ Recette (E2E + QA + passe en conditions réelles)
+Le pilote fusionne (SHA relu, CI verte) ─▶ Recette (E2E fonctionnels + planche QA + passe en conditions réelles)
    ─▶ build ─▶ bêta ─▶ votre accord ─▶ soumission / mise en ligne ─▶ les frictions nourrissent la version suivante
 ```
 

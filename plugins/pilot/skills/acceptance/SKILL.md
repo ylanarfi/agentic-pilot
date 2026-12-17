@@ -1,6 +1,6 @@
 ---
 name: acceptance
-description: Run the acceptance and release of a version once every workstream is merged — freeze the candidate SHA, E2E and interactive QA on that SHA, a production-like pass with real services, owner's manual cases, bugs as issues, pre-build check, build, beta (TestFlight / Play internal / staging), pre-submit check, submission or production deploy only with the owner's explicit OK, release ritual. Use with "/pilot:acceptance X.Y.Z".
+description: Run the acceptance and release of a version once every workstream is merged — content freeze the day before the build, candidate SHA, functional E2E, QA sheet of every screen and interactive QA on that SHA, a production-like pass with real services, owner's manual cases, bugs as issues, pre-build check, build, beta (TestFlight / Play internal / staging), pre-submit check, submission or production deploy only with the owner's explicit OK, release ritual. Use with "/pilot:acceptance X.Y.Z".
 argument-hint: "X.Y.Z"
 ---
 
@@ -10,6 +10,7 @@ A linked session `X.Y.Z · Acceptance`, with the `qa` profile (load it and list 
 
 ## 1. Freeze the candidate
 
+- **Content freeze the day before the build**: from then on, only fixes enter; new content goes to the next version.
 - Base up to date, every PR of the version merged, no `design-sync` open.
 - Version bump in the files the build actually reads, in a small PR reviewed by Codex.
 - **Candidate SHA** = the commit that will be built. Record it in `PILOT.md`.
@@ -18,7 +19,10 @@ A linked session `X.Y.Z · Acceptance`, with the `qa` profile (load it and list 
 ## 2. Test the candidate SHA
 
 - **Cases**: a fixed-format list `e2e/acceptance/vX.Y.Z.md` (id, case, platform, mode Auto/QA/Manual, severity if failing). Each workstream adds its cases in the PR that makes them testable.
-- **E2E (Auto)**: clean tree, release build of the candidate SHA, every journey of the version plus regression. A run on another SHA or a dirty tree is not evidence.
+- **Scenarios are written by agents** (workstreams and this session), never by the owner.
+- **E2E (Auto)**: clean tree, release build of the candidate SHA, every journey of the version plus regression. E2E checks behaviour (navigation, state kept, no crash), not visuals; every fixed bug has its own test so it cannot come back. A run on another SHA or a dirty tree is not evidence.
+- **QA sheet** (before each build): a capture of every screen of the candidate SHA on one sheet, reviewed by a second look (another session or Codex), then sent to the owner before the beta. Visual problems found there are bugs like any other.
+- **Simulator exploration tool** (an agent that drives the simulator like a user): off by default, it loads the machine. On only for a bug you cannot reproduce otherwise, or for an exploratory "real user" pass (e.g. onboarding before a build); stopped at the end of each pass.
 - **Interactive QA**: what E2E sees badly — motion and smoothness, internal states, the matrix sizes × languages × account states (free, trial, paid, expired) × reduced motion, every platform. Captures as evidence. Stop only your own devices at the end.
 - **Production-like pass** (mandatory before any beta build): signed build, real services (analytics, payments in sandbox, server), **no overrides**, a recorded end-to-end journey (fresh install, sandbox purchase, the headline feature from a cold start), and the gesture list per feature (keyboard, photo, mic, large text, screen reader). Check every feature flag of the version exists in the flag service with the planned state.
 - **Manual cases** for the owner (sandbox payment, real device, notifications, wearables): a short list, each with what they should see; ideally a checklist page they can tick from their phone.
@@ -27,7 +31,9 @@ A linked session `X.Y.Z · Acceptance`, with the `qa` profile (load it and list 
 
 ## 3. Pre-build check (to the owner, by the pilot)
 
-Release PR, candidate SHA, Codex review and its SHA, real CI (`gh pr checks`), E2E on that SHA, QA pass, production-like pass, open bugs. If anything is missing, say it **before** the command. Then build with the `PROJECT.md` command; never auto-submit from a build.
+Release PR, candidate SHA, Codex review and its SHA, real CI (`gh pr checks`), E2E on that SHA, QA sheet sent, QA pass, production-like pass, open bugs. If anything is missing, say it **before** the command.
+
+**Build time**: announced only once every PR of the build has a favorable Codex review, plus one hour of margin. If it slips, tell the owner at once with the cause and the new time; never wait to be asked. Then build with the `PROJECT.md` command; never auto-submit from a build.
 
 ## 4. Beta
 
