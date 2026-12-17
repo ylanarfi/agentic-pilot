@@ -25,7 +25,9 @@ Also check:
 - the PR does not touch `design/` (except a design PR) or production;
 - the experience checklist of the PR against the product compass and the experience charter.
 
-A verdict is **favorable** only if no P0, P1 or P2 remains open on the reviewed SHA. Always state the reviewed SHA and what was not checked (native build, E2E, device).
+A verdict is **favorable** if no P0 or P1 remains open on the reviewed SHA. P2 findings are fixed in the PR and checked by the next pass; a P2 still open at the second pass becomes a follow-up issue and does not block. Always state the reviewed SHA and what was not checked (native build, E2E, device).
+
+**Second pass**: review only the diff since the previous reviewed SHA (`git diff <reviewed sha>..HEAD`, plus base files merged in only if they caused a conflict). Block only on a P0 or P1 that the fixes introduced or left open. No new finding on code already reviewed, except a P0.
 
 ## After the review
 The review is run by the workstream with `scripts/pilot/codex-review.sh` and posted as **one** review on the PR (no inline comments). Number findings within their severity (P1.1, P1.2…). Claude Code answers in one PR comment, finding by finding. On re-review, Codex starts with a tracking table of previous findings. A finding is closed when Codex declares it fixed on the reviewed SHA.
