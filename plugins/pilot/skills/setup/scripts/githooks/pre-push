@@ -5,6 +5,11 @@
 set -uo pipefail
 [[ "${PILOT_PREPUSH:-}" == "skip" ]] && { echo "pre-push: skipped (PILOT_PREPUSH=skip)"; exit 0; }
 root="$(git rev-parse --show-toplevel)"
+# Git runs hooks with GIT_DIR (and GIT_INDEX_FILE in a worktree) set. Leaked
+# into the tests, they turn a test's temporary `git init` into a re-init of
+# the shared repository as bare: every worktree then fails with « this
+# operation must be run in a work tree » (Kumo Quest, 17/12). Unset them.
+unset $(git rev-parse --local-env-vars)
 script="$root/scripts/pilot/related-tests.mjs"
 [[ -f "$script" ]] || exit 0
 zero="0000000000000000000000000000000000000000"

@@ -136,7 +136,11 @@ function main(argv) {
   }
   const step = (label, [command, ...args], cwd = root) => {
     console.log(`\n▶ ${label}`);
-    return spawnSync(command, args, { cwd, stdio: "inherit" }).status === 0;
+    // Never the repository-local GIT_* variables a hook sets (see .githooks/pre-push).
+    const env = Object.fromEntries(
+      Object.entries(process.env).filter(([name]) => !/^GIT_(DIR|WORK_TREE|INDEX_FILE|COMMON_DIR|OBJECT_DIRECTORY|PREFIX|NAMESPACE|QUARANTINE_PATH|CONFIG.*|INTERNAL_.*)$/.test(name)),
+    );
+    return spawnSync(command, args, { cwd, stdio: "inherit", env }).status === 0;
   };
   const failed = [];
   const present = files.filter((file) => !deleted.includes(file));
