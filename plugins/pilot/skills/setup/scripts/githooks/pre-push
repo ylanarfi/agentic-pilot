@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+# Runs the tests the pushed changes can break (scripts/pilot/related-tests.mjs).
+# Installed once per clone, for every worktree: git config core.hooksPath .githooks
+# Skipped only with PILOT_PREPUSH=skip, for a push that carries no code.
+set -uo pipefail
+[[ "${PILOT_PREPUSH:-}" == "skip" ]] && { echo "pre-push: skipped (PILOT_PREPUSH=skip)"; exit 0; }
+root="$(git rev-parse --show-toplevel)"
+script="$root/scripts/pilot/related-tests.mjs"
+[[ -f "$script" ]] || exit 0
+zero="0000000000000000000000000000000000000000"
+status=0
+while read -r _local_ref local_sha _remote_ref _remote_sha; do
+  [[ "$local_sha" == "$zero" ]] && continue
+  node "$script" --run --head "$local_sha" || status=1
+done
+exit $status

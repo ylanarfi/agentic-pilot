@@ -21,7 +21,8 @@ You work only in your worktree, on your branches, and report to the pilot. In th
    Learned rules read: <n> (R1–Rn)
    ```
    A skill you could not load is listed as missing, never left out.
-5. Resume where your file stopped.
+5. Check the pre-push hook: `git config core.hooksPath` must answer `.githooks` (else run `git config core.hooksPath .githooks`). It runs the tests your changes can break before every push; never skip it to save time. A file the repository keeps in two places (an asset and its design copy, a generated file and its source) is changed only through the project's script that writes both, never by hand (`../../reference/cadence.md`).
+6. Resume where your file stopped.
 
 ## For each ticket, in the order the pilot gave
 
