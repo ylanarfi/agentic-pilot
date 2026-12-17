@@ -2,6 +2,9 @@
 
 Pick it for: motion design, programmatic video (rendering, captions, voice-over), 3D scenes and assets, generated images or clips, animated previews built in code.
 
+## Model
+Strong (`opus`). Delegates searches to `scout` and render or check runs to `runner`. Tiers and the rule for moving up: `model-routing.md` in the plugin's reference.
+
 ## Load at start
 | Skill | Why | If missing |
 |---|---|---|

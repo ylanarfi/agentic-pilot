@@ -82,6 +82,10 @@ Each workstream works as a specialist, and each version makes the specialists be
 
 `FEEDBACK.md` line format: `- YYYY-MM-DD · <profile> · <source: owner | Codex P1.2 PR #n | acceptance> · refused: <what, link> · why: <words> · fix: <what changed>`.
 
+## Models by task
+
+The strongest models are kept for what decides quality: product code, design, a stubborn bug, the Codex review. Planning, scoping, running tests and reporting run on a standard model; searches, logs, status lines and the dashboard on a light one. Each session is launched on its profile's tier, delegates lookups and check runs to the plugin's `scout` and `runner` subagents, and moves a task up a tier as soon as the smaller model fails twice or gets it wrong. Tiers, the table of who runs on what and the rule for moving up: [`model-routing.md`](model-routing.md).
+
 ## Non-negotiable rules
 
 1. **Linked sessions, never hidden agents** for workstreams, each started with a role profile. The owner follows everything in the sidebar. Subagents are for wide reads inside a session.
@@ -98,3 +102,4 @@ Each workstream works as a specialist, and each version makes the specialists be
 12. **Skills are proven, not assumed**: a workstream's first message lists the skills it loaded; a missing one is named with its fallback.
 13. **No refusal is lost**: every refusal from the owner, Codex or acceptance goes to `FEEDBACK.md`, and `/pilot:learn` turns it into a rule at the end of the version.
 14. **Build discipline**: content frozen the day before the build, build time announced only after every review is favorable (plus one hour), PRs merged as they are approved, sessions watched every 20 minutes, a slip announced at once with its cause and new time, the dashboard kept current.
+15. **Right model for the task**: each session runs on its profile's tier and delegates lookups down; a task moves up a tier after two failures or one wrong answer; product code, merges and the Codex review never run on a lighter model to save tokens.

@@ -2,6 +2,9 @@
 
 Pick it for: the acceptance session (`/pilot:acceptance`), E2E suites and test infrastructure, reproducing reported bugs.
 
+## Model
+Standard (`sonnet`). Moves up to strong for a bug it cannot explain after two attempts, or to write a hard E2E scenario. Delegates log reading to `scout`. Tiers and the rule for moving up: `model-routing.md` in the plugin's reference.
+
 ## Load at start
 | Skill | Why | If missing |
 |---|---|---|

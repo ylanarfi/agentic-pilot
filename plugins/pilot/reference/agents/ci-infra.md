@@ -2,6 +2,9 @@
 
 Pick it for: CI workflows, build and release pipelines, infrastructure as code, dependency upgrades, repository scripts, secrets handling and security configuration.
 
+## Model
+Strong (`opus`): pipelines and security configuration ship like code. Delegates log reading to `scout` and check runs to `runner`. Tiers and the rule for moving up: `model-routing.md` in the plugin's reference.
+
 ## Load at start
 | Skill | Why | If missing |
 |---|---|---|

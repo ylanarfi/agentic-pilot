@@ -2,6 +2,9 @@
 
 Pick it for: the mockups and UX session (`/pilot:mockups`), journey audits (`/pilot:ux-audit`) and `design` PRs that export mockups. Never for a workstream that builds screens in code: that is `app-developer`, which loads the design skills for visible tickets.
 
+## Model
+Strong (`opus`): taste and judgement are the job. Delegates reference lookups to `scout`. Tiers and the rule for moving up: `model-routing.md` in the plugin's reference.
+
 ## Load at start
 | Skill | Why | If missing |
 |---|---|---|

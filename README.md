@@ -61,6 +61,18 @@ Pilot picks a profile ─▶ workstream loads its skills ─▶ first message li
 2. **Proof at launch.** A workstream's first message lists the skills it loaded, the ones missing with their fallback, and how many learned rules it read. The pilot checks it against the profile before any code; the PR repeats it under "Skills used".
 3. **Feedback → skills.** Every refusal (a mockup you reject, a Codex P0–P2 that gets fixed, a bug found in acceptance) is logged in the version's `FEEDBACK.md`. At the end of the version, `/pilot:learn` turns each reusable one into a rule in the role's profile, **with the example that caused it**, and opens one PR that updates the profiles. Codex then checks the next PRs against those rules.
 
+## Models by task
+
+Only the work that decides quality runs on the expensive models. The pilot routes each task to the cheapest model that does it well, like a router would, and moves it up as soon as that model struggles:
+
+| Tier | Claude Code | Codex CLI | Runs |
+|---|---|---|---|
+| Strong | Opus 5.5, or Fable 5.2 for the hardest tasks | GPT-6.3 Astra | code workstreams, mockups and UX, the Codex review of every PR |
+| Standard | Sonnet 5.5 | GPT-6.2 Sol | the pilot, the decisions desk, acceptance, running tests |
+| Light | Haiku 5.5 | GPT-6 Luna | code searches, logs, quick questions, status lines, the dashboard |
+
+Each session is launched on its profile's tier and hands its lookups to two plugin subagents, `scout` (light, read-only) and `runner` (standard, runs the checks and reports only the failures). A task that fails twice or gets something wrong on a smaller model moves up a tier, and `/pilot:learn` adjusts a role's tier from those escalations. Product code, merges and reviews never move down to save tokens. Details in [`reference/model-routing.md`](plugins/pilot/reference/model-routing.md); your project can change any of it in `docs/pilot/PROJECT.md`.
+
 ## Skills
 
 | Skill | Use it to |
