@@ -23,7 +23,7 @@ Issues ─▶ Relecture des issues ─▶ Chantiers (≤ 3 en parallèle, un wor
             │                        │
             │                        ├─ porte design : rien de visible sans maquette validée
             │                        ├─ cadrage ─▶ code ─▶ vérification ─▶ PR
-            │                        └─ review Codex ⇄ corrections, jusqu'à l'avis favorable sur le dernier SHA
+            │                        └─ review Codex ⇄ corrections : P0/P1 bloquent, deux passes au plus
             │
             └─ Bureau des décisions : une question produit à la fois, avec une recommandation
                                 │
@@ -47,6 +47,14 @@ La méthode complète est dans [`reference/method.md`](plugins/pilot/reference/m
 - **Tout ce qui est technique se décide entre agents** : le chantier propose, le pilote tranche, Codex relit, et le pilote arbitre un désaccord preuves à l'appui. Rien de tout ça ne remonte jusqu'à vous.
 - **On ne vous sollicite que pour** les décisions produit et les clics d'autorisation que vous seul pouvez faire à l'écran (connexion, demande de permission, branchement d'un compte, paiement, test sur votre appareil), plus votre accord explicite pour les étapes irréversibles.
 - **Le pilote vous informe sans que vous demandiez** : un message court à chaque changement qui compte (chantiers lancés, PR ouverte ou fusionnée, blocage, étape de la version).
+
+## Livrer à l'heure
+
+- **Discipline de build.** Le contenu est gelé la veille du build. Une heure de build n'est annoncée qu'une fois toutes les PR relues favorablement par Codex, plus une heure de marge. Chaque PR est fusionnée dès qu'elle est prête, jamais toutes à la fin. Les sessions font un point toutes les 20 minutes ; une session silencieuse est vérifiée, puis relancée seulement une fois confirmée arrêtée. Un retard est annoncé tout de suite, avec sa cause et la nouvelle heure.
+- **Des boucles courtes.** Pas de règle « branche à jour » : la base n'est fusionnée dans une PR qu'en cas de conflit. Codex ne bloque que sur les P0 et P1, en deux passes au plus ; un P2 resté ouvert devient une issue de suivi liée. Les PR restent sous ~400 lignes de code modifiées, et la CI ne lance que les jobs qu'une PR touche. Le pilote mesure où est passé le temps de chaque version ([`reference/cadence.md`](plugins/pilot/reference/cadence.md)).
+- **Chaque couche de tests a un rôle.** Les E2E prouvent que les parcours marchent, jamais leur apparence, et chaque bug que vous trouvez reçoit un test de non-régression qui reste bloquant. Une **planche QA** avec une capture de chaque écran du build, relue par un second regard, vous arrive avant toute bêta. Les outils qui pilotent le simulateur comme un utilisateur (par exemple Argent) sont **éteints par défaut** et ne tournent que pour un bug impossible à reproduire ou une passe exploratoire prévue.
+- **Outil E2E par défaut : [e2e](https://github.com/e2e-inc/e2e)** (open source), une seule API pour le web (Chromium, Firefox, WebKit) et le mobile (simulateurs iOS, émulateurs Android). D'abord des étapes exactes, sans modèle et sans coût ; des étapes IA seulement là où un sélecteur est fragile, rejouées depuis un cache versionné. Un projet qui utilise déjà Maestro, Detox ou Playwright le garde.
+- **Un disque sous contrôle.** Sur une machine partagée par de nombreuses sessions, `/pilot:disk-cleanup` vérifie l'espace libre à des moments fixes (début de session, après chaque fusion, avant un build natif), ne retire que ce qui est régénérable et inutilisé, et demande avant tout le reste.
 
 ## Des agents qui progressent
 
@@ -85,7 +93,7 @@ Chaque session est lancée au niveau de son profil et confie ses recherches à d
 | `/pilot:build #n` | coder une issue, à l'identique des maquettes |
 | `/pilot:verify #n` | prouver que ça marche avant la PR |
 | `/pilot:deliver #n` | ouvrir la PR avec ses preuves |
-| `/pilot:fix-review <PR>` | boucle de review Codex jusqu'à l'avis favorable |
+| `/pilot:fix-review <PR>` | boucle de review Codex (deux passes au plus) jusqu'à l'avis favorable |
 | `/pilot:decisions X.Y.Z` | tenir votre bureau des décisions |
 | `/pilot:product-call` | cadrer une décision produit, ou classer la version suivante |
 | `/pilot:mockups X.Y.Z` | maquettes, aperçus animés, PR de design |
@@ -101,8 +109,8 @@ Chaque session est lancée au niveau de son profil et confie ses recherches à d
 - [Claude Code](https://code.claude.com). L'app de bureau Claude est conseillée : les chantiers y apparaissent comme sessions liées dans la barre latérale, vous suivez chacun d'eux.
 - [GitHub CLI](https://cli.github.com), connecté (`gh auth status`). Issues, jalons et PR vivent sur GitHub.
 - [Codex CLI](https://github.com/openai/codex), le relecteur.
-- Node.js 18 ou plus, pour le tableau de bord.
-- L'outil E2E de votre projet (Maestro, Detox, Playwright…) et des simulateurs ou navigateurs.
+- Node.js 22.22 ou plus (24 conseillé), pour le tableau de bord, la vérification du disque et e2e.
+- Un outil E2E : [e2e](https://github.com/e2e-inc/e2e) par défaut (`npx e2e init`), ou celui que votre projet utilise déjà (Maestro, Detox, Playwright…), avec des simulateurs ou navigateurs.
 
 ## Installation
 
@@ -141,6 +149,8 @@ Tout ce qui est propre au projet va dans `docs/pilot/PROJECT.md` : branches, mod
 - Rien d'irréversible sans votre accord explicite dans la conversation : données de production, soumission aux stores, publication, tags et releases, portail développeur.
 - Les fusions passent uniquement par `scripts/pilot/merge-pr.sh`, qui refuse si la tête de la PR n'est pas exactement le SHA relu par Codex ou si une vérification n'est pas verte.
 - Codex tourne en lecture seule dans un worktree détaché.
+- `/pilot:disk-cleanup` ne supprime rien sans qu'on le lui demande (`--apply-safe`), ne touche jamais un chemin protégé, des fichiers suivis par git, un simulateur démarré ni un worktree avec une PR ouverte ou du travail non commité, et consigne chaque suppression.
+- Les scripts qui fusionnent, rendent compte et suppriment (`merge-pr.sh`, `dashboard.mjs`, `disk-cleanup.mjs`) ont des tests qui tournent sur chaque PR de ce dépôt (`node --test 'tests/*.test.mjs'`).
 
 ## Contribuer
 

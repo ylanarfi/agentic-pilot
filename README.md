@@ -23,7 +23,7 @@ Issues ─▶ Review issues ─▶ Workstreams (≤ 3 in parallel, one worktree 
             │                   │
             │                   ├─ design gate: no visible change without a validated mockup
             │                   ├─ scope ─▶ build ─▶ verify ─▶ PR
-            │                   └─ Codex review ⇄ fixes, until favorable on the latest SHA
+            │                   └─ Codex review ⇄ fixes: P0/P1 block, two passes at most
             │
             └─ Decisions desk: one product question at a time, with a recommendation
                                 │
@@ -47,6 +47,14 @@ Read the full method in [`reference/method.md`](plugins/pilot/reference/method.m
 - **Everything technical is decided between agents**: a workstream proposes, the pilot decides, Codex reviews, and the pilot arbitrates a disagreement with evidence. None of it reaches you.
 - **You are asked only for** product decisions and the authorization clicks only you can make on your screen (signing in, a permission prompt, connecting an account, a payment, a test on your device), plus your explicit OK for irreversible steps.
 - **The pilot informs you without being asked**: one short update at each change that matters (workstreams launched, PR opened or merged, something blocked, a version milestone).
+
+## Shipping on time
+
+- **Build discipline.** Content is frozen the day before the build. A build time is announced only once every PR has a favorable Codex review, plus one hour of margin. PRs are merged as soon as each one is ready, never all at the end. Sessions report every 20 minutes and a silent one is checked, then relaunched only once it is confirmed stopped. A slip is announced at once, with its cause and the new time.
+- **Short loops.** No "branch must be up to date" rule: the base is merged into a PR only on a conflict. Codex blocks on P0 and P1 only, in two passes at most; a P2 left open becomes a linked follow-up issue. PRs stay under ~400 changed lines of code, and CI runs only the jobs a PR touches. The pilot measures where the time of each version went ([`reference/cadence.md`](plugins/pilot/reference/cadence.md)).
+- **Each test layer has one job.** E2E proves that journeys work, never how they look, and every bug you find gets a regression test that stays blocking. A **QA sheet** with a capture of every screen of the build, read by a second look, reaches you before any beta. Tools that drive the simulator like a user (e.g. Argent) stay **off by default** and run only for an unreproducible bug or a planned exploratory pass.
+- **Default E2E tool: [e2e](https://github.com/e2e-inc/e2e)** (open source), one API for the web (Chromium, Firefox, WebKit) and mobile (iOS simulators, Android emulators). Exact steps first, with no model and no cost; AI steps only where a locator is fragile, replayed from a committed cache. A project that already runs Maestro, Detox or Playwright keeps it.
+- **A disk under control.** On a machine shared by many sessions, `/pilot:disk-cleanup` checks free space at set moments (start of session, after each merge, before a native build), removes only what is regenerable and unused, and asks before anything else.
 
 ## Agents that learn
 
@@ -85,7 +93,7 @@ Each session is launched on its profile's tier and hands its lookups to two plug
 | `/pilot:build #n` | build an issue, identical to the mockups |
 | `/pilot:verify #n` | prove it works before the PR |
 | `/pilot:deliver #n` | open the PR with its evidence |
-| `/pilot:fix-review <PR>` | run the Codex review loop until favorable |
+| `/pilot:fix-review <PR>` | run the Codex review (two passes at most) until favorable |
 | `/pilot:decisions X.Y.Z` | run your decisions desk |
 | `/pilot:product-call` | frame a product decision, or rank the next version |
 | `/pilot:mockups X.Y.Z` | mockups, animated previews, design PRs |
@@ -101,8 +109,8 @@ Each session is launched on its profile's tier and hands its lookups to two plug
 - [Claude Code](https://code.claude.com). The Claude desktop app is recommended: workstreams appear as linked sessions in the sidebar, so you can follow each one.
 - [GitHub CLI](https://cli.github.com), authenticated (`gh auth status`). Issues, milestones and PRs live on GitHub.
 - [Codex CLI](https://github.com/openai/codex), the reviewer.
-- Node.js 18 or later, for the dashboard.
-- Your project's own E2E tool (Maestro, Detox, Playwright…) and simulators or browsers.
+- Node.js 22.22 or later (24 recommended), for the dashboard, the disk check and e2e.
+- An E2E tool: [e2e](https://github.com/e2e-inc/e2e) by default (`npx e2e init`), or the one your project already uses (Maestro, Detox, Playwright…), with simulators or browsers.
 
 ## Install
 
@@ -141,6 +149,8 @@ Everything project-specific goes in `docs/pilot/PROJECT.md`: branches, merge mod
 - Nothing irreversible without your explicit approval in the conversation: production data, store submission, publishing, tags and releases, developer-portal changes.
 - Merges go only through `scripts/pilot/merge-pr.sh`, which refuses unless the PR head is exactly the SHA Codex reviewed and every check is green.
 - Codex runs read-only in a detached worktree.
+- `/pilot:disk-cleanup` deletes nothing unless asked (`--apply-safe`), never touches a protected path, tracked files, a booted simulator or a worktree with an open PR or uncommitted work, and logs every removal.
+- The scripts that merge, report and delete (`merge-pr.sh`, `dashboard.mjs`, `disk-cleanup.mjs`) have tests that run on every PR of this repository (`node --test 'tests/*.test.mjs'`).
 
 ## Contributing
 

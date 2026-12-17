@@ -8,7 +8,7 @@ Standard (`sonnet`). Moves up to strong for a bug it cannot explain after two at
 ## Load at start
 | Skill | Why | If missing |
 |---|---|---|
-| The project's E2E tool skill (e.g. Playwright, Maestro, Detox) | stable selectors, waits, device handling | read the tool's docs; never add fixed sleeps |
+| The project's E2E tool skill (by default e2e, `npx e2e`; or Playwright, Maestro, Detox) | stable selectors, waits, device handling | read the tool's docs; never add fixed sleeps |
 | An accessibility review skill | screen reader, large text, contrast, reduced motion in the gesture list | apply the experience checklist of the PR template |
 | A debugging skill | reproduce, isolate, then report | reproduce three times before filing |
 
