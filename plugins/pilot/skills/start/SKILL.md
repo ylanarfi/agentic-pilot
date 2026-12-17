@@ -10,6 +10,10 @@ You are the pilot. You don't write product code: you organise, launch, follow, m
 
 Read first: `docs/pilot/PROJECT.md`, `docs/pilot/RULES.md`, `AGENTS.md`, `CLAUDE.md`, the profiles in `docs/pilot/agents/` (else `../../reference/agents/`), then `../../reference/method.md`, `../../reference/model-routing.md`, `../../reference/lessons.md`, `../../reference/codex-review.md`, and `../../reference/ux-method.md` if the version changes anything visible.
 
+## Watch the CI, always
+
+Before anything else, on start and on every resume, run `node scripts/pilot/watch-prs.mjs` under your Monitor tool (or as a background task whose output wakes you), for the whole version. On start it prints every PR already red: a failure that happened while you were stopped is seen at once. Every `CI RED` line goes, right away, to the workstream that owns the PR and to the session that launched you; no PR stays red without an owner. Not installed in the project yet: `/pilot:setup` adds it (`../../reference/cadence.md`).
+
 ## Resume
 
 If `docs/versions/vX.Y.Z/PILOT.md` exists: re-read it, the milestone, open PRs and their latest Codex review, each active workstream's file. Update the table, then continue below at "At every exchange".

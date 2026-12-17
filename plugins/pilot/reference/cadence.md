@@ -47,6 +47,14 @@ What the first measurement showed (one mobile app, six days, 126 merged PRs): 39
 - **The critical journeys before every build**: first launch to account and paywall, the core loop of the app, offline, purchase restore, plus every `owner-bug` E2E.
 - **The visual QA sheet before every build** (`acceptance` skill).
 
+### Guards against a red CI nobody sees
+
+Kumo Quest, build 19: a video was replaced in the app but not in its design copy, which a test compares byte for byte. The workstream had run only its feature's tests locally. The PR's CI went red, and nobody saw it for more than an hour, because the pilot had stopped. One guard per link of that chain:
+
+- **One gesture for a file kept in two places.** Every file the repository keeps twice (an asset and its design copy, a fingerprint in a manifest) gets one script that writes every copy and then runs the test that compares them. Nobody copies by hand.
+- **Related tests before every push.** `.githooks/pre-push` runs `scripts/pilot/related-tests.mjs`: the format check on the changed files; each test runner by import (`jest --findRelatedTests`); and every test that names the path of a changed file that is not code (an image, a video, a design file), which no import graph sees. Suites without an import mode run whole when their folders change. The project describes its suites in `scripts/pilot/related-tests.json`. CI still runs everything: the hook only catches the obvious before the push.
+- **A red CI is seen within a minute.** The pilot runs `scripts/pilot/watch-prs.mjs` under Monitor for the whole version and restarts it on every resume. The script prints one line when an open PR or the default branch turns red, and another when it turns green again. Each red line goes to the owning workstream and to the session that launched the pilot.
+
 ## 4. What no longer blocks a PR
 
 - The full E2E batch on every PR: a PR runs only the critical-journey E2E it touches. The rest runs once, on the build candidate.
