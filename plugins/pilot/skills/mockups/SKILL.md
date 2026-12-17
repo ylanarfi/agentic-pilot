@@ -29,7 +29,7 @@ A linked session titled `X.Y.Z · Mockups and UX`, with the `ux-ui-designer` pro
 3. Respect the design system; a new component is flagged as such.
 4. Self-review against the charter and the AI-made checklist; touch targets ≥ 44 pt, contrast, consistency with neighbouring screens.
 5. **Animated preview**: publish the frames with their transitions (prototype or recorded preview).
-6. **Second opinion**: ask Codex to critique the preview against the charter (`codex exec` with a visual-capable model). Fix or argue.
+6. **Second opinion**: ask Codex to critique the preview against the charter (`codex exec -m <strong Codex model from PROJECT.md>`, a model good at visuals). Fix or argue.
 7. Send the preview to the decisions desk for the owner's validation (via the pilot). A rejection or a change asked by the owner: one line in `FEEDBACK.md` with their words, then redraw.
 8. After validation: link the mockup at the top of the issue (`> **Mockup:** [canvas](link), frames "…"`), export to `design/` in a `design/<issue>-<slug>` PR (no code), tell the pilot.
 

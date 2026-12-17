@@ -2,6 +2,7 @@
 name: dashboard
 description: Generate the animated dashboard of a version — one self-contained HTML page built from GitHub (milestone issues, PRs, Codex verdict on the head SHA, checks) and from PILOT.md and DECISIONS.md (workstreams, what waits for the owner, log). Use with "/pilot:dashboard X.Y.Z", at every milestone of a version, or when the owner asks "where are we?".
 argument-hint: "X.Y.Z"
+model: haiku
 ---
 
 # Version dashboard

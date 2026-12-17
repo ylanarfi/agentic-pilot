@@ -29,6 +29,9 @@ A workstream that mixes kinds takes the profile of most of its tickets and loads
 
 Pick it for: …
 
+## Model
+<tier and Claude Code alias, what it delegates and to whom>
+
 ## Load at start
 | Skill | Why | If missing |
 |---|---|---|
@@ -40,6 +43,8 @@ Pick it for: …
 ## Learned rules
 <!-- Added by /pilot:learn, newest first. -->
 ```
+
+Each profile names its **model tier** (strong, standard or light, see `../model-routing.md`): the pilot launches the session on that model, and the project can change it in `PROJECT.md`.
 
 A profile is copied into projects, so it stays self-contained: no relative links to the plugin's files, and each fallback says what to do in full. In a base profile, "Load at start" names **kinds** of skills with examples; in the project's copy, `/pilot:setup` replaces each with the installed skill's exact name (or marks it missing).
 

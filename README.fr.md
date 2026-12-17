@@ -61,6 +61,18 @@ Le pilote choisit un profil ─▶ le chantier charge ses skills ─▶ son prem
 2. **Preuve au lancement.** Le premier message d'un chantier liste les skills qu'il a chargés, ceux qui manquent avec la solution de repli, et le nombre de règles apprises qu'il a lues. Le pilote le compare au profil avant toute ligne de code ; la PR le reprend sous « Skills used ».
 3. **Retours → skills.** Chaque refus (une maquette que vous rejetez, un P0 à P2 de Codex corrigé, un bug trouvé en recette) est noté dans le `FEEDBACK.md` de la version. En fin de version, `/pilot:learn` transforme chaque refus réutilisable en règle dans le profil du rôle, **avec l'exemple qui l'a provoquée**, et ouvre une PR qui met à jour les profils. Codex vérifie ensuite les PR suivantes au regard de ces règles.
 
+## Le bon modèle pour chaque tâche
+
+Seul le travail qui fait la qualité tourne sur les modèles chers. Le pilote envoie chaque tâche au modèle le moins cher qui la fait bien, à la manière d'un routeur, et la fait monter dès que ce modèle peine :
+
+| Niveau | Claude Code | Codex CLI | Fait tourner |
+|---|---|---|---|
+| Fort | Opus 5.5, ou Fable 5.2 pour les tâches les plus dures | GPT-6.3 Astra | les chantiers de code, les maquettes et l'UX, la relecture Codex de chaque PR |
+| Standard | Sonnet 5.5 | GPT-6.2 Sol | le pilote, le guichet des décisions, la recette, les tests |
+| Léger | Haiku 5.5 | GPT-6 Luna | les recherches dans le code, les logs, les questions rapides, les points d'étape, le tableau de bord |
+
+Chaque session est lancée au niveau de son profil et confie ses recherches à deux sous-agents du plugin : `scout` (léger, lecture seule) et `runner` (standard, lance les vérifications et ne remonte que les échecs). Une tâche qui échoue deux fois ou se trompe sur un petit modèle monte d'un niveau, et `/pilot:learn` ajuste le niveau d'un rôle à partir de ces remontées. Le code produit, les fusions et les relectures ne descendent jamais d'un niveau pour économiser des tokens. Détails dans [`reference/model-routing.md`](plugins/pilot/reference/model-routing.md) ; votre projet peut tout changer dans `docs/pilot/PROJECT.md`.
+
 ## Les skills
 
 | Skill | Pour |
