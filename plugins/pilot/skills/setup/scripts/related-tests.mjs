@@ -18,7 +18,8 @@
 //     { "name": "app tests", "cwd": "apps/mobile",
 //       "code": ["apps/mobile/", "packages/shared/"],
 //       "tests": "apps/mobile/__tests__", "pattern": "\\.test\\.tsx?$",
-//       "related": ["npx", "jest", "--passWithNoTests", "--findRelatedTests"] },
+//       "related": ["npx", "jest", "--passWithNoTests", "--findRelatedTests"],
+//       "command": ["npx", "jest"] },
 //     { "name": "scripts tests", "when": ["scripts/", ".github/"],
 //       "tests": "scripts", "pattern": "\\.test\\.mjs$",
 //       "command": ["npm", "run", "test:scripts"] }
@@ -26,7 +27,8 @@
 // }
 // A suite with `related` gets the changed code files (`code` prefixes, by
 // import) plus its tests that name the path of a changed file that is not
-// code (an image, a video, a design file: no import graph sees those). A
+// code (an image, a video, a design file: no import graph sees those); its
+// `command`, the whole suite, when one of its code files was deleted. A
 // suite with `command` runs whole when a changed file starts with one of its
 // `when` prefixes, or one of its tests names a changed path.
 // CI still runs everything: this only catches, before the push, what the
@@ -63,7 +65,7 @@ export function mentions(text, path) {
 }
 
 /** What to run: one entry per suite. `tests` maps a suite name to [{ path, text }]. */
-export function plan(files, config, tests) {
+export function plan(files, config, tests, deleted = []) {
   return config.suites.map((suite) => {
     const code = suite.code ?? [];
     const own = (tests[suite.name] ?? []).filter((test) =>
@@ -73,8 +75,11 @@ export function plan(files, config, tests) {
           namesOf(file, code).some((name) => mentions(test.text, name)),
       ),
     );
+    const isCode = (file) => CODE.test(file) && code.some((p) => file.startsWith(p));
+    // A deleted module has no import graph left to follow: the whole suite runs.
+    if (suite.related && suite.command && deleted.some(isCode)) return { suite, args: [], run: true, whole: true };
     if (suite.related) {
-      const changed = files.filter((file) => CODE.test(file) && code.some((p) => file.startsWith(p)));
+      const changed = files.filter((file) => isCode(file) && !deleted.includes(file));
       const args = [...new Set([...changed, ...own.map((test) => test.path)])].sort();
       return { suite, args, run: args.length > 0 };
     }
@@ -107,7 +112,9 @@ function main(argv) {
   const head = value("--head", "HEAD");
   const base = value("--base", config.base ?? "origin/main");
   const from = git("merge-base", base, head);
-  const files = git("diff", "--name-only", "--diff-filter=d", from, head).split("\n").filter(Boolean);
+  const list = (...filter) => git("diff", "--name-only", ...filter, from, head).split("\n").filter(Boolean);
+  const files = list();
+  const deleted = list("--diff-filter=D");
   const tests = {};
   for (const suite of config.suites) {
     const pattern = new RegExp(suite.pattern ?? "\\.test\\.");
@@ -116,7 +123,7 @@ function main(argv) {
       text: readFileSync(path, "utf8"),
     }));
   }
-  const todo = plan(files, config, tests);
+  const todo = plan(files, config, tests, deleted);
   for (const item of todo) {
     console.log(`${item.run ? "run " : "skip"} ${item.suite.name}${item.args.length ? ` (${item.args.length} file(s))` : ""}`);
   }
@@ -130,9 +137,10 @@ function main(argv) {
     return spawnSync(command, args, { cwd, stdio: "inherit" }).status === 0;
   };
   const failed = [];
-  if (config.format && files.length > 0 && !step("format", [...config.format, ...files])) failed.push("format");
+  const present = files.filter((file) => !deleted.includes(file));
+  if (config.format && present.length > 0 && !step("format", [...config.format, ...present])) failed.push("format");
   for (const item of todo.filter((entry) => entry.run)) {
-    const command = item.suite.related
+    const command = item.suite.related && !item.whole
       ? [...item.suite.related, ...item.args.map((file) => resolve(root, file))]
       : item.suite.command;
     if (!step(item.suite.name, command, join(root, item.suite.cwd ?? "."))) failed.push(item.suite.name);

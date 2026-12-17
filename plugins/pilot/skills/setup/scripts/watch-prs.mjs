@@ -86,6 +86,12 @@ async function main(argv) {
       const prs = gh(["pr", "list", "--repo", repo, "--state", "open", "--limit", "100", "--json", "number,title,headRefOid"]);
       const runs = gh(["run", "list", "--repo", repo, "--limit", "200", "--json", "databaseId,headSha,status,conclusion,url,workflowName"]);
       const branchSha = gh(["api", `repos/${repo}/commits/${branch}`, "--jq", "{sha: .sha}"]).sha;
+      // A PR red for a day falls out of the last 200 runs: its head is read on its own.
+      const known = new Set(runs.map((run) => run.headSha));
+      for (const sha of [...prs.map((pr) => pr.headRefOid), branchSha]) {
+        if (known.has(sha)) continue;
+        runs.push(...gh(["run", "list", "--repo", repo, "--commit", sha, "--limit", "20", "--json", "databaseId,headSha,status,conclusion,url,workflowName"]));
+      }
       found = events(state, prs, runs, branch, branchSha);
     } catch (error) {
       console.error(`watch-prs: GitHub unreadable (${String(error.message).split("\n")[0]})`);
