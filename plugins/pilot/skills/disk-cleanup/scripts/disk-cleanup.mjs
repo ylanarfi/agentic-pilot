@@ -26,6 +26,7 @@ import { spawnSync } from 'node:child_process';
 import { existsSync, readdirSync, statSync, rmSync, mkdirSync, appendFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join, resolve, basename } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 const HOME = homedir();
 const DAY = 24 * 3600 * 1000;
@@ -540,5 +541,5 @@ function main() {
   else printText(report);
 }
 
-if (process.argv[1] && resolve(process.argv[1]) === resolve(new URL(import.meta.url).pathname))
+if (process.argv[1] && resolve(process.argv[1]) === resolve(fileURLToPath(import.meta.url)))
   main();

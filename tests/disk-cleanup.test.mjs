@@ -4,12 +4,26 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdirSync, writeFileSync, existsSync, utimesSync } from "node:fs";
+import { mkdirSync, writeFileSync, existsSync, utimesSync, chmodSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { tempDir, fakeGh } from "./helpers.mjs";
 
 const script = new URL("../plugins/pilot/skills/disk-cleanup/scripts/disk-cleanup.mjs", import.meta.url).pathname;
 const { levelFor, parseWorktrees, isBuildDir, overlapsProtected } = await import(script);
+
+// Tools that act outside the fixture (Docker prune, simulator runtimes, npm
+// cache) are replaced by stubs that only log their call: a test run must never
+// clean the developer's own machine.
+const HOST_TOOLS = ["docker", "xcrun", "npm", "adb", "emulator", "avdmanager", "sdkmanager", "brew"];
+function stubHostTools(env, dir) {
+  const bin = env.PATH.split(":")[0];
+  const log = join(dir, "host-tools.log");
+  for (const tool of HOST_TOOLS) {
+    writeFileSync(join(bin, tool), `#!/bin/sh\necho "${tool} $*" >> "${log}"\nexit 1\n`);
+    chmodSync(join(bin, tool), 0o755);
+  }
+  return log;
+}
 
 const git = (cwd, ...a) => {
   const r = spawnSync("git", ["-c", "user.name=t", "-c", "user.email=t@t", ...a], { cwd, encoding: "utf8" });
@@ -22,6 +36,8 @@ const git = (cwd, ...a) => {
 function fixture(t, { trackNodeModules = false } = {}) {
   const dir = tempDir(t);
   const env = { ...fakeGh(dir, `console.log("MERGED");`), HOME: join(dir, "home") };
+  delete env.DOCKER_HOST;
+  const hostLog = stubHostTools(env, dir);
   const main = join(dir, "main");
   mkdirSync(main);
   git(main, "init", "-q", "-b", "main");
@@ -42,7 +58,7 @@ function fixture(t, { trackNodeModules = false } = {}) {
   const gitDir = git(wt, "rev-parse", "--absolute-git-dir").trim();
   for (const p of [wt, join(gitDir, "index"), join(gitDir, "HEAD"), join(gitDir, "logs/HEAD")])
     if (existsSync(p)) utimesSync(p, old, old);
-  return { main, wt, env };
+  return { main, wt, env, hostLog };
 }
 
 const cleanup = ({ main, env }, ...a) => {
@@ -122,4 +138,22 @@ test("after --apply-safe the level is computed from the space after the pass", (
   const ok = cleanup(fixture(t), "--apply-safe", "--thresholds", "0,0,0");
   assert.equal(ok.level, "ok");
   assert.equal(typeof ok.freeAfter, "number");
+});
+
+test("a run reaches no tool outside the fixture with a destructive command", (t) => {
+  const f = fixture(t);
+  cleanup(f, "--apply-safe");
+  const calls = existsSync(f.hostLog) ? readFileSync(f.hostLog, "utf8") : "";
+  assert.doesNotMatch(calls, /prune|delete|erase|uninstall/);
+});
+
+test("runs from a folder whose path has a space", (t) => {
+  const dir = tempDir(t);
+  const copy = join(dir, "with space", "disk-cleanup.mjs");
+  mkdirSync(join(dir, "with space"));
+  writeFileSync(copy, readFileSync(script));
+  const f = fixture(t);
+  const r = spawnSync(process.execPath, [copy, "--json"], { cwd: f.main, env: f.env, encoding: "utf8" });
+  assert.equal(r.status, 0, r.stderr);
+  assert.ok(JSON.parse(r.stdout).level, "the report is printed");
 });
