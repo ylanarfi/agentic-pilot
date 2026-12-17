@@ -22,6 +22,8 @@ Thanks for helping. Contributions in English or French are welcome; the skills a
   node scripts/check.mjs
   claude plugin validate .
   ```
+  node --test 'tests/*.test.mjs'
+  ```
   `scripts/check.mjs` checks the manifests, each skill's frontmatter, script syntax and relative links. CI also runs gitleaks and shellcheck.
 
 ## How a change is reviewed

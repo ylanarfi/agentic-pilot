@@ -51,6 +51,10 @@
 - Owner's devices: …
 - Simulator exploration tool: … (off by default; on for an unreproducible bug or an exploratory pass, stopped after)
 
+## Disk
+- Simulator and emulator name prefix: … (for example `Acme `) · protected paths: … (inboxes, shared folders)
+- Thresholds (free GB): watch 60 · alert 30 · critical 15 · cheap models: Claude `haiku` · Codex: … (the smallest model `codex` offers)
+
 ## Services
 - Analytics: … · Payments: … · Database: … (production forbidden without the owner's OK) · Feature flags: …
 

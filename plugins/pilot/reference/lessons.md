@@ -25,7 +25,8 @@ Every rule here comes from a real incident while shipping production mobile apps
 - **Messages between sessions are rate-limited**: after a number of sends without a message from the owner, delivery can be suspended. Keep pending messages in a file and batch them; never switch to another channel.
 - **Simulator exploration tools** (agents that drive the simulator like a user) load the whole machine. Off by default; on only for an unreproducible bug or an exploratory pass, and stopped at the end of the pass.
 - **zsh does not split variables**: `for x in "123 <sha>"; do bash script.sh $x; done` passes one argument. Wrap loops in `bash -c '…'` or pass two variables.
-- **Disk space** goes to simulators, emulators and build caches. Offer a vetted cleanup list; never delete worktrees or inboxes.
+- **Disk space** goes to simulators, emulators, simulator runtimes and the build outputs of finished worktrees. Check it with `/pilot:disk-cleanup` at set moments of the cycle instead of waiting for a build to fail; never delete active worktrees or inboxes.
+- **Simulator runtime copies share a volume**: a machine had several copies of one watchOS runtime marked unusable; deleting them unmounted the copy in use and every simulator on that runtime became unavailable. Never delete an unusable copy of a runtime that simulators still use, and never delete unavailable simulators before checking their runtime is gone for good.
 
 ## Accounts and production
 

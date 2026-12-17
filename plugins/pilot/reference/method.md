@@ -55,6 +55,8 @@ Review issues ─▶ Scope analysis ─▶ Workstreams (waves of ≤ 3) ─▶ a
    ─▶ submit / deploy (owner's explicit OK) ─▶ release ritual ─▶ feedback → skills ─▶ frictions feed the next version
 ```
 
+Throughout the cycle the pilot keeps the machine's disk under control with `/pilot:disk-cleanup`: at the start of each session, after each merge, before a local native build and at the end of the version. A script removes only what is regenerable and unused, through the cheapest model; the pilot decides the rest for its own workstreams and asks the owner only about other projects.
+
 ## Build discipline
 
 1. **Content freeze the day before the build.** After it, only fixes enter the candidate; anything new goes to the next version.

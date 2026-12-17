@@ -93,6 +93,7 @@ Each session is launched on its profile's tier and hands its lookups to two plug
 | `/pilot:acceptance X.Y.Z` | acceptance, build, beta, submission, release |
 | `/pilot:learn X.Y.Z` | turn the version's refusals into rules in the agent profiles (end of version) |
 | `/pilot:dashboard X.Y.Z` | generate the animated version dashboard from GitHub, or publish it on GitHub Pages |
+| `/pilot:disk-cleanup` | check free disk space and remove what is regenerable and unused, through the cheapest model |
 | `/pilot:catch-up` | get back up to speed in a repository |
 
 ## Requirements
