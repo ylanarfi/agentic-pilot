@@ -14,6 +14,7 @@
 // {
 //   "base": "origin/main",
 //   "format": ["npx", "prettier", "--check", "--ignore-unknown"],
+//   "lint": ["npx", "eslint", "--no-warn-ignored"],
 //   "suites": [
 //     { "name": "app tests", "cwd": "apps/mobile",
 //       "code": ["apps/mobile/", "packages/shared/"],
@@ -139,6 +140,8 @@ function main(argv) {
   const failed = [];
   const present = files.filter((file) => !deleted.includes(file));
   if (config.format && present.length > 0 && !step("format", [...config.format, ...present])) failed.push("format");
+  const code = present.filter((file) => /\.(js|mjs|cjs|jsx|ts|tsx)$/.test(file));
+  if (config.lint && code.length > 0 && !step("lint", [...config.lint, ...code])) failed.push("lint");
   for (const item of todo.filter((entry) => entry.run)) {
     const command = item.suite.related && !item.whole
       ? [...item.suite.related, ...item.args.map((file) => resolve(root, file))]
