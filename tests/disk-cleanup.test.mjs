@@ -111,3 +111,15 @@ test("a worktree with uncommitted work keeps its dependencies", (t) => {
   cleanup(f, "--apply-safe");
   assert.ok(existsSync(join(f.wt, "node_modules")));
 });
+
+test("after --apply-safe the level is computed from the space after the pass", (t) => {
+  const f = fixture(t);
+  // Thresholds far above any real disk: the level is critical before and after.
+  const report = cleanup(f, "--apply-safe", "--thresholds", "999999999,999999998,999999997");
+  assert.equal(report.levelBefore, "critical");
+  assert.equal(report.level, "critical");
+  // Thresholds at zero: ok whatever the disk.
+  const ok = cleanup(fixture(t), "--apply-safe", "--thresholds", "0,0,0");
+  assert.equal(ok.level, "ok");
+  assert.equal(typeof ok.freeAfter, "number");
+});

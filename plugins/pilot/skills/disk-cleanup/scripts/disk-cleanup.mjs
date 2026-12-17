@@ -490,10 +490,12 @@ function printText(report) {
   const line = (i) =>
     `  ${String(gb(i.bytes)).padStart(6)} GB  ${i.label}${i.done === false ? '  (not removed)' : ''}`;
   const total = (xs) => gb(xs.reduce((s, x) => s + (x.bytes || 0), 0));
-  console.log(`Free: ${report.freeBefore} GB → level ${report.level.toUpperCase()}`);
+  console.log(
+    `Free: ${report.freeBefore} GB → level ${(report.levelBefore ?? report.level).toUpperCase()}`,
+  );
   if (report.applied)
     console.log(
-      `After --apply-safe: ${report.freeAfter} GB free (APFS can take a few minutes to show all of it)`,
+      `After --apply-safe: ${report.freeAfter} GB free → level ${report.level.toUpperCase()} (APFS can take a few minutes to show all of it)`,
     );
   console.log(
     `\nSAFE (${total(report.safe)} GB)${report.applied ? ', removed' : ', run --apply-safe to remove'}:`,
@@ -530,6 +532,9 @@ function main() {
   if (opts.apply) {
     applySafe(report);
     report.freeAfter = freeGB();
+    // The level the skill acts on is the one after the safe pass.
+    report.levelBefore = report.level;
+    report.level = levelFor(report.freeAfter, opts.thresholds);
   }
   if (opts.json) console.log(JSON.stringify(report, null, 2));
   else printText(report);
