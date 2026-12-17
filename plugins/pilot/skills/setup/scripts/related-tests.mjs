@@ -15,6 +15,7 @@
 //   "base": "origin/main",
 //   "format": ["npx", "prettier", "--check", "--ignore-unknown"],
 //   "lint": ["npx", "eslint", "--no-warn-ignored"],
+//   "lintWorkspaces": ["apps/mobile/", "apps/web/"],
 //   "suites": [
 //     { "name": "app tests", "cwd": "apps/mobile",
 //       "code": ["apps/mobile/", "packages/shared/"],
@@ -140,8 +141,18 @@ function main(argv) {
   const failed = [];
   const present = files.filter((file) => !deleted.includes(file));
   if (config.format && present.length > 0 && !step("format", [...config.format, ...present])) failed.push("format");
+  // Each workspace with its own lint config (config.lintWorkspaces, e.g. ["apps/web/"])
+  // lints its files from its folder: a root config usually ignores them.
   const code = present.filter((file) => /\.(js|mjs|cjs|jsx|ts|tsx)$/.test(file));
-  if (config.lint && code.length > 0 && !step("lint", [...config.lint, ...code])) failed.push("lint");
+  const groups = new Map();
+  for (const file of code) {
+    const ws = (config.lintWorkspaces ?? []).find((prefix) => file.startsWith(prefix));
+    const cwd = ws ? ws.replace(/\/$/, "") : ".";
+    groups.set(cwd, [...(groups.get(cwd) ?? []), ws ? file.slice(ws.length) : file]);
+  }
+  for (const [cwd, files] of config.lint ? groups : []) {
+    if (!step(`lint (${cwd})`, [...config.lint, ...files], join(root, cwd))) failed.push(`lint (${cwd})`);
+  }
   for (const item of todo.filter((entry) => entry.run)) {
     const command = item.suite.related && !item.whole
       ? [...item.suite.related, ...item.args.map((file) => resolve(root, file))]
