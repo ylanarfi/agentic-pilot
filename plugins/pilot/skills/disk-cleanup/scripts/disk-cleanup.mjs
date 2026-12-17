@@ -154,8 +154,22 @@ function prState(dir, branch) {
   return r?.trim() || 'none';
 }
 
-function isProtected(p, opts) {
-  return opts.protect.some((x) => p === x || p.startsWith(x + '/'));
+// A path is protected when it is a protected path, sits inside one, or contains one.
+export function overlapsProtected(p, protect) {
+  return protect.some((x) => p === x || p.startsWith(x + '/') || x.startsWith(p + '/'));
+}
+const isProtected = (p, opts) => overlapsProtected(p, opts.protect);
+
+// Last guard before anything is listed: a SAFE or ASK item whose path overlaps a
+// protected path is moved to skipped, whichever collector found it.
+export function dropProtected(report, protect) {
+  for (const group of ['safe', 'ask']) {
+    report[group] = report[group].filter((item) => {
+      if (!item.path || !overlapsProtected(item.path, protect)) return true;
+      report.skipped.push({ what: item.label, why: 'protected path' });
+      return false;
+    });
+  }
 }
 
 function collectWorktrees(opts, report) {
@@ -248,7 +262,16 @@ function collectWorktrees(opts, report) {
     }
     const nm = join(wt.path, 'node_modules');
     if (existsSync(nm)) {
-      if (!dirty && idleHours >= 24)
+      // Same test as build outputs: ignored by git and nothing tracked inside.
+      const nmIgnored = run('git', ['-C', wt.path, 'check-ignore', '-q', 'node_modules/']).ok;
+      const nmTracked =
+        (out('git', ['-C', wt.path, 'ls-files', '--', 'node_modules']) ?? 'x').trim() !== '';
+      if (!nmIgnored || nmTracked)
+        report.skipped.push({
+          what: `${name}/node_modules`,
+          why: nmTracked ? 'tracked files inside' : 'not ignored by git',
+        });
+      else if (!dirty && idleHours >= 24)
         report.safe.push({
           kind: 'node_modules',
           label: `${name}/node_modules`,
@@ -265,6 +288,7 @@ function collectWorktrees(opts, report) {
       report.ask.push({
         kind: 'worktree',
         label: `worktree ${name} (${wt.branch}, PR merged)`,
+        path: wt.path,
         bytes: sizeBytes(wt.path),
         command: `git worktree remove ${JSON.stringify(wt.path)}`,
       });
@@ -502,6 +526,7 @@ function main() {
   collectAndroid(opts, report, ps);
   collectXcode(report, ps);
   collectCaches(report, ps);
+  dropProtected(report, opts.protect);
   if (opts.apply) {
     applySafe(report);
     report.freeAfter = freeGB();
