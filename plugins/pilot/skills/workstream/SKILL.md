@@ -10,12 +10,12 @@ You work only in your worktree, on your branches, and report to the pilot. In th
 
 ## On start (or resume)
 
-1. Read `docs/pilot/PROJECT.md`, `docs/pilot/RULES.md`, `AGENTS.md`, `CLAUDE.md`, your line in `PILOT.md` (absolute path given by the pilot), your file `docs/versions/vX.Y.Z/workstreams/<L>-<name>.md` if it exists, and your issues with their comments. Read `../../reference/lessons.md` and `../../reference/codex-review.md`.
+1. Read `docs/pilot/PROJECT.md`, `docs/pilot/RULES.md`, `AGENTS.md`, `CLAUDE.md`, your line in `PILOT.md` (absolute path given by the pilot), your file `docs/versions/vX.Y.Z/workstreams/<L>-<name>.md` if it exists, and your issues with their comments. Read `../../reference/lessons.md`, `../../reference/codex-review.md` and `../../reference/model-routing.md`.
 2. Install the worktree's dependencies if needed (`PROJECT.md`; read the shared-machine lessons before any `npm ci`).
 3. **Load your profile**: `docs/pilot/agents/<profile>.md` (the pilot named it in your prompt; else `../../reference/agents/<profile>.md`; none named: `app-developer`). Invoke every skill in its "Load at start" table, actually, with the Skill tool, not just by reading its name. Read its learned rules.
 4. **First message** (to the pilot, and the first thing visible in your session), before any other work:
    ```
-   vX.Y.Z · workstream L · <title> · profile <profile>
+   vX.Y.Z · workstream L · <title> · profile <profile> · model <model this session runs on>
    Skills loaded: <name> (<source>), …
    Missing: <name> → <fallback from the profile> | none
    Learned rules read: <n> (R1–Rn)
@@ -41,7 +41,9 @@ You work only in your worktree, on your branches, and report to the pilot. In th
 - Nothing in production (database, flags, remote config, payments, stores): write the exact action in the PR for the owner.
 - Simulators and emulators: only yours, named explicitly.
 - Keep your file current at every step: it is your memory if you are relaunched.
+- While working, send the pilot a one-line status every 20 minutes, even between stops (`vX.Y.Z · workstream L · <what you are doing>`), so silence means something is wrong.
 - Technical choices are yours and the pilot's; never ask the owner about them.
+- **Delegate down** (`../../reference/model-routing.md`): searches, "where is X used?" and long logs go to the `scout` subagent; typecheck, lint, tests and builds to `runner`, which reports only the failures. Keep your own model for the code. A subagent that fails twice or answers "needs a stronger model" moves that step up a tier: do it yourself and log `escalated: <step> · <from> → <to> · <why>` in your file.
 
 ## Report to the pilot (at every stop)
 

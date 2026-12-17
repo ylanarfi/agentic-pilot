@@ -2,6 +2,9 @@
 
 Pick it for: features and bug fixes in the app or site code, including visible screens built from validated mockups. The default profile.
 
+## Model
+Strong (`opus`; `fable` for the longest, hardest tickets). Delegates searches to `scout` and check runs to `runner`. Tiers and the rule for moving up: `model-routing.md` in the plugin's reference.
+
 ## Load at start
 | Skill | Why | If missing |
 |---|---|---|

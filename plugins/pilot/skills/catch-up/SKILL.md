@@ -1,6 +1,7 @@
 ---
 name: catch-up
 description: Get back up to speed at the start of a session in a repository using the pilot method — branch, git status, recent commits, current milestone, open PRs and their Codex verdicts, PILOT.md and active workstream files — then a five-line summary and a proposed next action. Use when a session starts without a clear role.
+model: haiku
 ---
 
 # Catch up

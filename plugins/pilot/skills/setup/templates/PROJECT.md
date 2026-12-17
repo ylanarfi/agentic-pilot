@@ -30,14 +30,26 @@
 | Translations check | … |
 | E2E (build + run) | … |
 | E2E summary for a SHA | … |
+| QA sheet (every screen of a SHA) | … |
 | Preview / staging deploy | … |
 | Distribution build | … |
 | Submit / production deploy | … (only after the owner's explicit OK) |
+
+## Models
+<!-- Tiers and who runs on what: model-routing.md in the plugin. Claude Code aliases follow the latest model of each family; Codex IDs change, check them with `codex debug models`. -->
+| Tier | Claude Code | Codex | Roles here |
+|---|---|---|---|
+| Strong | `opus` (`fable` for the hardest tasks) | `gpt-6.3-astra` | code workstreams, mockups and UX, Codex review |
+| Standard | `sonnet` | `gpt-6.2-sol` | pilot, decisions desk, acceptance |
+| Light | `haiku` | `gpt-6-luna` | searches, logs, status lines, dashboard |
+- Codex review model: `gpt-6.3-astra`
+- Overrides for this project: none
 
 ## Devices
 - Dedicated E2E simulator: …
 - Android emulator: …
 - Owner's devices: …
+- Simulator exploration tool: … (off by default; on for an unreproducible bug or an exploratory pass, stopped after)
 
 ## Disk
 - Simulator and emulator name prefix: … (for example `Acme `) · protected paths: … (inboxes, shared folders)
